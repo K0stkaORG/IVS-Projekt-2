@@ -12,7 +12,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-  test:
+  tests:
     runs-on: self-hosted
 
     defaults:
@@ -27,6 +27,9 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Allow Flutter SDK git directory
+        run: git config --global --add safe.directory "$FLUTTER_ROOT"
 
       - name: Install dependencies
         run: flutter pub get
