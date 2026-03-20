@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:syntax_tree/syntax_tree.dart';
 
 /// MathCore is a math library that evaluates the value of each node in a given syntax tree.
@@ -13,7 +11,7 @@ class MathCore {
   /// Evaluates the value of the given syntax [tree] to the specified [precision] and also the intermediate results
   /// of each node to the precision required for the calculation.
   /// Nothing is returned, instead the results/errors are stored in the nodes themselves.
-  static void evaluate(SyntaxTree tree, Uint16 precision) {
+  static void evaluate(SyntaxTree tree, int precision) {
     /// If the tree is empty, there's nothing to evaluate
     if (tree.root == null) return;
 
@@ -24,7 +22,7 @@ class MathCore {
   /// Recursively evaluates the value of the given [expression] to the specified [precision].
   static EvaluationResult _evaluateExpression(
     Expression expression,
-    Uint16 precision,
+    int precision,
   ) {
     return EvaluationResult.error; // Not implemented
   }
