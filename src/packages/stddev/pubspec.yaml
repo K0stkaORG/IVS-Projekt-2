@@ -9,6 +9,8 @@ environment:
 dependencies:
   math_core:
     path: ../math_core
+  syntax_tree:
+    path: ../syntax_tree
 
 dev_dependencies:
   lints: ^6.1.0
