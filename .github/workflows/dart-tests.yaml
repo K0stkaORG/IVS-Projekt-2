@@ -1,49 +1,115 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
-
-name: Flutter Tests
+name: Dart Tests
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    push:
+        branches: ["main"]
+    pull_request:
+        branches: ["main"]
+
+env:
+    PUB_CACHE: ~/.pub-cache
 
 jobs:
-  tests:
-    runs-on: self-hosted
+    prepare-dependencies:
+        name: Prepare dependencies
+        runs-on: self-hosted
+        steps:
+            - uses: actions/checkout@v4
 
-    defaults:
-      run:
-        working-directory: src
+            - name: Set up Flutter (stable)
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: false
 
-    steps:
-      - uses: actions/checkout@v4
+            - name: Allow Flutter SDK git directory
+              run: git config --global --add safe.directory "$FLUTTER_ROOT"
 
-      # Set up Flutter (includes Dart SDK)
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: false
+            - name: Pub get (app)
+              working-directory: src
+              run: flutter pub get
 
-      - name: Allow Flutter SDK git directory
-        run: git config --global --add safe.directory "$FLUTTER_ROOT"
+            - name: Pub get (math_core)
+              working-directory: src/packages/math_core
+              run: dart pub get
 
-      - name: Install dependencies
-        run: flutter pub get
+            - name: Pub get (stddev)
+              working-directory: src/packages/stddev
+              run: dart pub get
 
-      # Uncomment this step to verify the use of 'dart format' on each commit.
-      # - name: Verify formatting
-      #   run: dart format --output=none --set-exit-if-changed .
+            - name: Pub get (syntax_tree)
+              working-directory: src/packages/syntax_tree
+              run: flutter pub get
 
-      # Consider passing '--fatal-infos' for slightly stricter analysis.
-      - name: Analyze project source
-        run: flutter analyze --fatal-infos
+    analyze:
+        name: Analyze source
+        runs-on: self-hosted
+        needs: prepare-dependencies
+        steps:
+            - uses: actions/checkout@v4
 
-      # Your project will need to have tests in test/ and a dependency on
-      # package:test for this step to succeed. Note that Flutter projects will
-      # want to change this to 'flutter test'.
-      - name: Run tests
-        run: flutter test
+            - name: Set up Flutter (stable)
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: false
+
+            - name: Allow Flutter SDK git directory
+              run: git config --global --add safe.directory "$FLUTTER_ROOT"
+
+            - name: Analyze app
+              working-directory: src
+              run: flutter pub get && flutter analyze --fatal-infos
+
+            - name: Analyze math_core
+              working-directory: src/packages/math_core
+              run: dart pub get && dart analyze
+
+            - name: Analyze stddev
+              working-directory: src/packages/stddev
+              run: dart pub get && dart analyze
+
+            - name: Analyze syntax_tree
+              working-directory: src/packages/syntax_tree
+              run: flutter pub get && flutter analyze --fatal-infos
+
+    tests:
+        name: Run tests
+        runs-on: self-hosted
+        needs: prepare-dependencies
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: App
+                      working-directory: src
+                      command: flutter pub get && flutter test
+                    - name: math_core
+                      working-directory: src/packages/math_core
+                      command: dart pub get && dart test
+                    - name: stddev
+                      working-directory: src/packages/stddev
+                      command: |
+                          if grep -q "^[[:space:]]*test:" pubspec.yaml; then
+                              dart pub get && dart test
+                          else
+                              echo "No test dependency found; skipping stddev tests."
+                          fi
+                    - name: syntax_tree
+                      working-directory: src/packages/syntax_tree
+                      command: flutter pub get && flutter test
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Flutter (stable)
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: false
+
+            - name: Allow Flutter SDK git directory
+              run: git config --global --add safe.directory "$FLUTTER_ROOT"
+
+            - name: Test ${{ matrix.name }}
+              working-directory: ${{ matrix.working-directory }}
+              run: ${{ matrix.command }}
