@@ -1,4 +1,4 @@
-name: Dart Tests
+name: Lint and test
 
 on:
     push:
@@ -6,110 +6,75 @@ on:
     pull_request:
         branches: ["main"]
 
-env:
-    PUB_CACHE: ~/.pub-cache
-
 jobs:
-    prepare-dependencies:
-        name: Prepare dependencies
+    validate:
+        name: ${{ matrix.package.name }} tests
         runs-on: self-hosted
-        steps:
-            - uses: actions/checkout@v4
-
-            - name: Set up Flutter (stable)
-              uses: subosito/flutter-action@v2
-              with:
-                  channel: stable
-                  cache: false
-
-            - name: Allow Flutter SDK git directory
-              run: git config --global --add safe.directory "$FLUTTER_ROOT"
-
-            - name: Pub get (app)
-              working-directory: src
-              run: flutter pub get
-
-            - name: Pub get (math_core)
-              working-directory: src/packages/math_core
-              run: dart pub get
-
-            - name: Pub get (stddev)
-              working-directory: src/packages/stddev
-              run: dart pub get
-
-            - name: Pub get (syntax_tree)
-              working-directory: src/packages/syntax_tree
-              run: flutter pub get
-
-    analyze:
-        name: Analyze source
-        runs-on: self-hosted
-        needs: prepare-dependencies
-        steps:
-            - uses: actions/checkout@v4
-
-            - name: Set up Flutter (stable)
-              uses: subosito/flutter-action@v2
-              with:
-                  channel: stable
-                  cache: false
-
-            - name: Allow Flutter SDK git directory
-              run: git config --global --add safe.directory "$FLUTTER_ROOT"
-
-            - name: Analyze app
-              working-directory: src
-              run: flutter pub get && flutter analyze --fatal-infos
-
-            - name: Analyze math_core
-              working-directory: src/packages/math_core
-              run: dart pub get && dart analyze
-
-            - name: Analyze stddev
-              working-directory: src/packages/stddev
-              run: dart pub get && dart analyze
-
-            - name: Analyze syntax_tree
-              working-directory: src/packages/syntax_tree
-              run: flutter pub get && flutter analyze --fatal-infos
-
-    tests:
-        name: Run tests
-        runs-on: self-hosted
-        needs: prepare-dependencies
         strategy:
             fail-fast: false
             matrix:
-                include:
-                    - name: App
-                      working-directory: src
-                      command: flutter pub get && flutter test
-                    - name: math_core
-                      working-directory: src/packages/math_core
-                      command: dart pub get && dart test
-                    - name: stddev
-                      working-directory: src/packages/stddev
-                      command: |
-                          if grep -q "^[[:space:]]*test:" pubspec.yaml; then
-                              dart pub get && dart test
-                          else
-                              echo "No test dependency found; skipping stddev tests."
-                          fi
-                    - name: syntax_tree
-                      working-directory: src/packages/syntax_tree
-                      command: flutter pub get && flutter test
+                package:
+                    - name: UI
+                      dir: src
+                      is_flutter: true
+                    - name: MathCore
+                      dir: src/packages/math_core
+                      is_flutter: false
+                    - name: StdDev
+                      dir: src/packages/stddev
+                      is_flutter: false
+                    - name: SyntaxTree
+                      dir: src/packages/syntax_tree
+                      is_flutter: true
+
         steps:
-            - uses: actions/checkout@v4
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
             - name: Set up Flutter (stable)
               uses: subosito/flutter-action@v2
               with:
                   channel: stable
-                  cache: false
+                  cache: true
 
             - name: Allow Flutter SDK git directory
               run: git config --global --add safe.directory "$FLUTTER_ROOT"
 
-            - name: Test ${{ matrix.name }}
-              working-directory: ${{ matrix.working-directory }}
-              run: ${{ matrix.command }}
+            - name: Cache pub-cache
+              uses: actions/cache@v4
+              with:
+                  path: ${{ env.PUB_CACHE || '~/.pub-cache' }}
+                  key: ${{ runner.os }}-pub-cache-${{ hashFiles('**/pubspec.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-pub-cache-
+
+            - name: Install Dependencies
+              working-directory: ${{ matrix.package.dir }}
+              run: |
+                  if [ "${{ matrix.package.is_flutter }}" = "true" ]; then
+                    flutter pub get
+                  else
+                    dart pub get
+                  fi
+
+            - name: Analyze
+              working-directory: ${{ matrix.package.dir }}
+              run: |
+                  if [ "${{ matrix.package.is_flutter }}" = "true" ]; then
+                    flutter analyze --fatal-infos
+                  else
+                    dart analyze
+                  fi
+
+            - name: Run Tests
+              working-directory: ${{ matrix.package.dir }}
+              run: |
+                  if grep -q "^[[:space:]]*test:" pubspec.yaml || grep -q "^[[:space:]]*flutter_test:" pubspec.yaml; then
+                    if [ "${{ matrix.package.is_flutter }}" = "true" ]; then
+                      flutter test
+                    else
+                      dart test
+                    fi
+                  else
+                    echo "No test dependency found; skipping tests for ${{ matrix.package.name }}."
+                  fi
