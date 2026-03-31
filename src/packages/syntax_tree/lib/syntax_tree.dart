@@ -1,26 +1,51 @@
 class Expression {
   Expression? parent;
   String? error;
-  num? value = 0;
-  int? precision = 0;
-  Expression();
-}
+  num? value;
+  int? precision;
 
-enum Operation { add, sub, mul, div }
+  Expression({this.parent, this.error, this.value = 0, this.precision = 0});
+}
 
 class BinaryExpression extends Expression {
-  Expression? leftArg;
-  Expression? rightArg;
-  Operation op;
-  BinaryExpression(this.op, this.leftArg, this.rightArg);
+  Expression leftArg;
+  Expression rightArg;
+
+  BinaryExpression(this.leftArg, this.rightArg);
 }
 
-enum Func { pwr, sqrt, fact }
-
 class UnaryExpression extends Expression {
-  Expression? arg;
-  Func op;
-  UnaryExpression(this.op, this.arg);
+  Expression arg;
+
+  UnaryExpression(this.arg);
+}
+
+class AddExpression extends BinaryExpression {
+  AddExpression(super.leftArg, super.rightArg);
+}
+
+class SubExpression extends BinaryExpression {
+  SubExpression(super.leftArg, super.rightArg);
+}
+
+class MulExpression extends BinaryExpression {
+  MulExpression(super.leftArg, super.rightArg);
+}
+
+class DivExpression extends BinaryExpression {
+  DivExpression(super.leftArg, super.rightArg);
+}
+
+class PwrExpression extends BinaryExpression {
+  PwrExpression(super.leftArg, super.rightArg);
+}
+
+class SqrtExpression extends UnaryExpression {
+  SqrtExpression(super.arg);
+}
+
+class FactExpression extends UnaryExpression {
+  FactExpression(super.arg);
 }
 
 class SyntaxTree {
@@ -38,13 +63,9 @@ class SyntaxTree {
     // replace expresion with different one
   }
 
-  void applyUnaryExpression(Expression target, Func function) {
-    //applies function onto a Expression
-  }
-
-  void applyBinaryExpression(
+  void applyExpression(
     Expression target,
-    Operation op, {
+    Object op, {
     required bool shouldBindNext,
     Expression? nextExpression,
   }) {
