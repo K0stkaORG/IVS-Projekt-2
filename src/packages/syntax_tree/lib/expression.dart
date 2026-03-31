@@ -13,16 +13,16 @@ class Expression {
 }
 
 class BinaryExpression extends Expression {
-  Expression leftArg;
-  Expression rightArg;
+  Expression? leftArg;
+  Expression? rightArg;
 
-  BinaryExpression(this.leftArg = null, this.rightArg = null);
+  BinaryExpression(this.leftArg, this.rightArg);
 }
 
 class UnaryExpression extends Expression {
-  Expression arg;
+  Expression? arg;
 
-  UnaryExpression(this.arg = null);
+  UnaryExpression(this.arg);
 }
 
 void replaceExpression(Expression replacement) {

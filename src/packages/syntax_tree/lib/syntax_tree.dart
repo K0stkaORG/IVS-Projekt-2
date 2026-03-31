@@ -1,3 +1,5 @@
+import 'package:syntax_tree/expression.dart';
+
 class SyntaxTree {
   Expression? root;
 
