@@ -24,3 +24,15 @@ class UnaryExpression extends Expression {
 
   UnaryExpression(this.arg = null);
 }
+
+void replaceExpression(Expression replacement) {
+  // replace expresion with different one
+}
+
+void applyFunction(
+  Object op, {
+  required bool shouldBindNext,
+  Expression? nextExpression,
+}) {
+  // applies operation onto Expression, optionaly bind next Expression and the other argument
+}
