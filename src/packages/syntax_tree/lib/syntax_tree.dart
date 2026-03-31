@@ -4,7 +4,12 @@ class Expression {
   num? value;
   int? precision;
 
-  Expression({this.parent, this.error, this.value = 0, this.precision = 0});
+  Expression({
+    this.parent,
+    this.error = "",
+    this.value = 0,
+    this.precision = 0,
+  });
 }
 
 class BinaryExpression extends Expression {
@@ -18,6 +23,10 @@ class UnaryExpression extends Expression {
   Expression arg;
 
   UnaryExpression(this.arg);
+}
+
+class LiteralExpression extends Expression {
+  LiteralExpression(super.value);
 }
 
 class AddExpression extends BinaryExpression {
