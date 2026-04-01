@@ -3,17 +3,23 @@ import 'package:syntax_tree/expression.dart';
 import 'package:test/test.dart';
 
 void main() {
+  late SyntaxTree tree;
+
+  setUp(() {
+    tree = SyntaxTree();
+  });
+
+  tearDown(() {
+    tree.clear();
+  });
+
   group('Empty SyntaxTree', () {
     test('SyntaxTree should be empty', () {
-      final tree = SyntaxTree();
-
       tree.clear();
-
       expect(tree.root, null);
     });
 
     test('Expression should be added to SyntaxTree as root', () {
-      final tree = SyntaxTree();
       final expression = Expression();
 
       tree.addExpression(Expression);
@@ -22,13 +28,11 @@ void main() {
     });
 
     test('function getErrorExpressions should return null', () {
-      final tree = SyntaxTree();
       final errors = tree.getErrorExpresions();
 
       expect(errors, null);
     });
     test('function getLeafExpressions should return null', () {
-      final tree = SyntaxTree();
       final leaves = tree.getLeafExpressions();
 
       expect(leaves, null);
