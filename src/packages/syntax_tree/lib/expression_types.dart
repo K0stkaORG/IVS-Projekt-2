@@ -1,7 +1,7 @@
 import 'package:syntax_tree/expression.dart';
 
 class LiteralExpression extends Expression {
-  LiteralExpression(super.value);
+  LiteralExpression(num value) : super(value: value);
 }
 
 class AddExpression extends BinaryExpression {

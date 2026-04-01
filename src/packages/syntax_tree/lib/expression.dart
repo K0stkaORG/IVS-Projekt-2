@@ -5,7 +5,7 @@ class Expression {
   int? precision;
 
   Expression({
-    this.parent = null,
+    this.parent,
     this.error = "",
     this.value = 0,
     this.precision = 0,
