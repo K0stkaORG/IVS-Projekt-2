@@ -5,15 +5,15 @@ import 'package:test/test.dart';
 void main() {
   late SyntaxTree tree;
 
-  setUp(() {
-    tree = SyntaxTree();
-  });
-
   tearDown(() {
     tree.clear();
   });
 
   group('Empty SyntaxTree', () {
+    setUp(() {
+      tree = SyntaxTree();
+    });
+    
     test('SyntaxTree should be empty', () {
       tree.clear();
       expect(tree.root, null);
