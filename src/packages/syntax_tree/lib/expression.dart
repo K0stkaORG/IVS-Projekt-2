@@ -1,8 +1,8 @@
 class Expression {
   Expression? parent;
-  String? error;
+  String error;
   num? value;
-  int? precision;
+  int precision;
 
   Expression({
     this.parent,
