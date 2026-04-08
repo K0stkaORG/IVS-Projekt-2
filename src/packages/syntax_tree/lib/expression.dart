@@ -5,6 +5,15 @@ class Expression {
   int precision;
 
   Expression({this.parent, this.error = "", this.value, this.precision = 0});
+
+  void replaceWith(Expression replacement) {
+    // replace expression with different one
+  }
+
+  void applyExpression(Object op, {Expression? nextExpression}) {
+    // applies operation onto Expression,
+    // optionally bind next Expression and the other argument
+  }
 }
 
 class BinaryExpression extends Expression {
@@ -31,17 +40,4 @@ class UnaryExpression extends Expression {
     super.precision,
     this.arg,
   });
-}
-
-void replaceExpression(Expression replacement) {
-  // replace expression with different one
-}
-
-void applyFunction(
-  Object op, {
-  required bool shouldBindNext,
-  Expression? nextExpression,
-}) {
-  // applies operation onto Expression,
-  // optionally bind next Expression and the other argument
 }
