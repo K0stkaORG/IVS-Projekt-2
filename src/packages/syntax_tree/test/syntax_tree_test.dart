@@ -9,17 +9,17 @@ void main() {
     tree.clear();
   });
 
-  group('Empty SyntaxTree', () {
+  group('SyntaxTree', () {
     setUp(() {
       tree = SyntaxTree();
     });
-    
-    test('SyntaxTree should be empty', () {
+
+    test('.clear', () {
       tree.clear();
-      expect(tree.root, null);
+      expect(tree.root, isNull);
     });
 
-    test('Expression should be added to SyntaxTree as root', () {
+    test('.addExpression', () {
       final expression = Expression();
 
       tree.addExpression(Expression);
@@ -27,15 +27,15 @@ void main() {
       expect(tree.root, expression);
     });
 
-    test('function getErrorExpressions should return null', () {
+    test('.getErrorExpressions', () {
       final errors = tree.getErrorExpresions();
 
-      expect(errors, null);
+      expect(errors, isNull);
     });
-    test('function getLeafExpressions should return null', () {
+    test('.getLeafExpressions', () {
       final leaves = tree.getLeafExpressions();
 
-      expect(leaves, null);
+      expect(leaves, isNull);
     });
   });
 }
