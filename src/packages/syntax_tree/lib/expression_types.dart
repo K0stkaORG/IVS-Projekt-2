@@ -1,33 +1,81 @@
 import 'package:syntax_tree/expression.dart';
 
 class LiteralExpression extends Expression {
-  LiteralExpression(num value) : super(value: value);
+  LiteralExpression(num? value, {super.parent, super.error, super.precision})
+    : super(value: value);
 }
 
 class AddExpression extends BinaryExpression {
-  AddExpression(super.leftArg, super.rightArg);
+  AddExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.leftArg,
+    super.rightArg,
+  });
 }
 
 class SubExpression extends BinaryExpression {
-  SubExpression(super.leftArg, super.rightArg);
+  SubExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.leftArg,
+    super.rightArg,
+  });
 }
 
 class MulExpression extends BinaryExpression {
-  MulExpression(super.leftArg, super.rightArg);
+  MulExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.leftArg,
+    super.rightArg,
+  });
 }
 
 class DivExpression extends BinaryExpression {
-  DivExpression(super.leftArg, super.rightArg);
+  DivExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.leftArg,
+    super.rightArg,
+  });
 }
 
 class PwrExpression extends BinaryExpression {
-  PwrExpression(super.leftArg, super.rightArg);
+  PwrExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.leftArg,
+    super.rightArg,
+  });
 }
 
 class SqrtExpression extends UnaryExpression {
-  SqrtExpression(super.arg);
+  SqrtExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.arg,
+  });
 }
 
 class FactExpression extends UnaryExpression {
-  FactExpression(super.arg);
+  FactExpression({
+    super.parent,
+    super.error,
+    super.value,
+    super.precision,
+    super.arg,
+  });
 }
