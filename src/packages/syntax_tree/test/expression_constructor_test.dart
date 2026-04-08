@@ -128,4 +128,62 @@ void main() {
       expect(expr.arg, same(arg));
     });
   });
+
+  group('Binary Expression', () {
+    late LiteralExpression arg1;
+    late LiteralExpression arg2;
+
+    setUp(() {
+      arg1 = LiteralExpression(69);
+      arg2 = LiteralExpression(420);
+    });
+
+    test('both args', () {
+      final expr = BinaryExpression(leftArg: arg1, rightArg: arg2);
+
+      expect(expr.leftArg, same(arg1));
+      expect(expr.rightArg, same(arg2));
+    });
+
+    test('left arg', () {
+      final expr = BinaryExpression(leftArg: arg1, rightArg: null);
+
+      expect(expr.leftArg, same(arg1));
+      expect(expr.rightArg, isNull);
+    });
+
+    test('right arg', () {
+      final expr = BinaryExpression(leftArg: null, rightArg: arg2);
+
+      expect(expr.leftArg, isNull);
+      expect(expr.rightArg, same(arg2));
+    });
+
+    test('no args', () {
+      final expr = BinaryExpression();
+
+      expect(expr.leftArg, isNull);
+      expect(expr.rightArg, isNull);
+    });
+  });
+
+  group('Unary Expression', () {
+    late Expression arg;
+
+    setUp(() {
+      arg = Expression();
+    });
+
+    test('no argument', () {
+      final expr = UnaryExpression();
+
+      expect(expr.arg, isNull);
+    });
+
+    test('with argument', () {
+      final expr = UnaryExpression(arg: arg);
+
+      expect(expr.arg, same(arg));
+    });
+  });
 }
