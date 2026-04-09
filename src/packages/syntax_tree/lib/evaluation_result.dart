@@ -13,7 +13,7 @@ class RealResult extends EvaluationResult {
   BigInt mantissa;
   int scale;
 
-  RealResult({this.mantissa, this.scale});
+  RealResult({required this.mantissa, required this.scale});
 
   @override
   String get value => '${mantissa}e-${scale}';
@@ -32,8 +32,8 @@ class RationalResult extends RealResult {
   BigInt numerator;
   BigInt denominator;
 
-  RationalResult({this.numerator, this.denominator})
-    : super(mantissa: 0, scale: 0) {
+  RationalResult({required this.numerator, required this.denominator})
+    : super(mantissa: BigInt.zero, scale: 0) {
     // Reduce the fraction to its simplest form
     final gcd = numerator.gcd(denominator);
     numerator = numerator ~/ gcd;

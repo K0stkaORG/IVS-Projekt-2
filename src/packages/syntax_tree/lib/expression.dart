@@ -1,3 +1,5 @@
+import 'package:syntax_tree/evaluation_result.dart';
+
 class Expression {
   Expression? parent;
   EvaluationResult? value;
