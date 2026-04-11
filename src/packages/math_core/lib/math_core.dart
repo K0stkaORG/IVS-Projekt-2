@@ -1,6 +1,10 @@
+import 'package:math_core/rational_approximation.dart';
+import 'package:math_core/real_math.dart';
 import 'package:syntax_tree/expression.dart';
+import 'package:syntax_tree/expression_types.dart';
 import 'package:syntax_tree/syntax_tree.dart';
 import 'package:syntax_tree/evaluation_result.dart';
+import 'package:math_core/rational_math.dart';
 
 /// MathCore is a math library that evaluates the value of each node in a given syntax tree.
 /// It uses constructive real arithmetic to guarantee maximum error of 1 in the last evaluated decimal place.
@@ -22,54 +26,107 @@ class MathCore {
   }
 
   /// Recursively evaluates the value of the given [expression] to the specified [precision].
-  static EvaluationResult _evaluateExpression(
-    Expression expression,
-    int precision,
-  ) {
+  static void _evaluateExpression(Expression expression, int precision) {
     // Based on the type of the expression, branch out to the appropriate evaluation logic
     switch (expression) {
       // 1, 2, -0.5, etc.
-      case LiteralExpression():
+      case LiteralExpression literal:
         // TODO: Implement irrational literals (e.g. pi, e)
 
-        if(expression.value is null) {
-          expression.value = ErrorResult('Invalid literal');
-          return EvaluationResult.error;
+        if (literal.value == null) {
+          literal.value = ErrorResult('Invalid literal');
+          return;
         }
 
-        return EvaluationResult.rational;
+        return;
 
       // sqrt, fact, etc.
-      case UnaryExpression():
-        // TODO: calculate what precision is required for the child expression based on the operator and the desired precision of the result
-        final childResult = _evaluateExpression(expression.child, precision);
+      case UnaryExpression unary:
+        final child = unary.arg;
+
+        // Check that the argument exists
+        if (child == null) {
+          unary.value = ErrorResult("Missing argument");
+          return;
+        }
+
+        // TODO: Calculate what precision is required for the child expression based on the operator and the desired precision of the result
+        final requiredChildPrecision = precision;
+
+        // Evaluate the argument subtree
+        _evaluateExpression(child, requiredChildPrecision);
 
         // Based on the result of the child expression evaluation, pick the appropriate logic for the result of this expression
-        switch (childResult) {
-          // For now, all unary operators are defined only as irrational functions, so if the child expression is rational, we need to calculate the irrational approximation
-          case EvaluationResult.rational:
-          case EvaluationResult.irrational:
+        switch (child.value) {
+          // For now, all unary operators only work on the constructive real numbers, so if the child expression is
+          // rational, we need to calculate the real approximation
+          case RationalResult rationalResult:
+            approximateRationalToPrecision(
+              rationalResult,
+              requiredChildPrecision,
+            );
 
-          // If an error occurred somewhere in the child expression, the result of this expression is also indeterminate
-          case EvaluationResult.error:
-          case EvaluationResult.indeterminate:
+          // Handle the real result
+          case RealResult():
+            RealMath.EvaluateUnaryExpression(unary, precision);
+
+          // If the result wasn't rational nor real, an error must have occurred somewhere in the subtree evaluation. This node is thus indeterminite.
+          default:
             expression.value = IndeterminateResult();
         }
+
+      // +, ×, etc.
+      case BinaryExpression binary:
+        final left = binary.leftArg, right = binary.rightArg;
+
+        // Check that both arguments exist
+        if (left == null || right == null) {
+          binary.value = ErrorResult("Missing argument");
+          return;
+        }
+
+        // TODO: Calculate what precision is required for the child expression based on the operator and the desired precision of the result
+        final requiredChildPrecision = precision;
+
+        // Evaluate both argument subtrees
+        _evaluateExpression(left, requiredChildPrecision);
+        _evaluateExpression(right, requiredChildPrecision);
+
+        // If evaluation of any of the subtrees errored, this node is indeterminate
+        if (left.value is ErrorResult ||
+            left.value is IndeterminateResult ||
+            right.value is ErrorResult ||
+            right.value is IndeterminateResult) {
+          expression.value = IndeterminateResult();
+          return;
+        }
+
+        // If both subtrees are rational, stay in rational realm
+        if (left.value is RationalResult && right.value is RationalResult)
+          RationalMath.EvaluateBinaryExpression(binary);
+        // otherwise fallback to constructive real arithmetic
+        else {
+          // Ensure both arguments have a constructive real approximation
+          if (left.value is RationalResult)
+            approximateRationalToPrecision(
+              left.value as RationalResult,
+              requiredChildPrecision,
+            );
+          else if (right.value is RationalResult)
+            approximateRationalToPrecision(
+              right.value as RationalResult,
+              requiredChildPrecision,
+            );
+
+          RealMath.EvaluateBinaryExpression(binary, precision);
+        }
+
+        return;
+
+      default:
+        expression.value = ErrorResult(
+          "Invalid expression type: ${expression.runtimeType}",
+        );
     }
   }
-}
-
-/// Represents the result of an evaluation of an expression
-enum EvaluationResult {
-  /// The result can be expressed as a rational number
-  rational,
-
-  /// The result cannot be expressed as a rational number
-  irrational,
-
-  /// An error occurred during evaluation
-  error,
-
-  /// Some child subexpression resulted in an evaluation error
-  indeterminate,
 }

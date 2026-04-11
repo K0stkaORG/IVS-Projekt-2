@@ -1,3 +1,0 @@
-class IrrationalMath {
-  IrrationalMath._();
-}
