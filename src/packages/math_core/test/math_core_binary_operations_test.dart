@@ -146,6 +146,28 @@ void main() {
         expectValueWithinPrecision(root, 3.5, 12);
       });
 
+      test('rounds halves away from zero at precision 0 (positive)', () {
+        final left = lit(1.0);
+        final right = lit(2);
+        final root = div(left, right);
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 0);
+
+        expectValue(root, 1);
+      });
+
+      test('rounds halves away from zero at precision 0 (negative)', () {
+        final left = lit(-1.0);
+        final right = lit(2);
+        final root = div(left, right);
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 0);
+
+        expectValue(root, -1);
+      });
+
       test('division by zero records an error', () {
         final left = lit(10);
         final right = lit(0);
@@ -190,6 +212,17 @@ void main() {
         MathCore.evaluate(tree, 12);
 
         expectValueWithinPrecision(root, 0.125, 12);
+      });
+
+      test('non-integer exponent reports error', () {
+        final left = lit(2);
+        final right = lit(0.5);
+        final root = pwr(left, right);
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 12);
+
+        expectError(root, 'Non-integer exponent');
       });
 
       test('raises zero to a positive power', () {
