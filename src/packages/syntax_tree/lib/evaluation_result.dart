@@ -1,14 +1,23 @@
 /// Class encapsulating the partial result of the constructive real arithmetic evaluation of each [Expression] in the [SyntaxTree].
-///
-/// The [value] getter is implemented by the subclasses to return the string representation of the result of the evaluation of this node.
 abstract class EvaluationResult {
+  /// The string representation of the result of the evaluation of this node.
   String get value;
+
+  /// Whether the result is an exact integer. This is true only for [RationalResult]s where the denominator is 1
+  bool get isInteger => false;
+
+  /// Whether the result is negative (less than zero). Error and indeterminate results are not considered negative.
+  bool get isNegative => false;
+
+  /// Whether the result is exactly zero. This is only true for [RationalResult]s where the numerator is 0 as for [RealResult]s
+  /// we can never be sure whether it isn't just an error of approximation.
+  bool get isZero => false;
 }
 
 /// Variant of [EvaluationResult] for when the result cannot be calculated in the realm of rational numbers.
-/// The value of this evaluation is [mantissa] * 10^(-[scale]), where the [mantissa] is a [BigInt] and the [scale] is an [int].
+/// The value of this evaluation is [mantissa] * 10^[scale], where the [mantissa] is a [BigInt] and the [scale] is an [int].
 ///
-/// The [value] getter returns the string representation of the real number in the form of "mantissa e -scale", which is a common way to represent real numbers in scientific notation.
+/// The [value] getter returns the string representation of the real number in the form of "mantissa e scale"
 class RealResult extends EvaluationResult {
   BigInt mantissa;
   int scale;
@@ -16,7 +25,10 @@ class RealResult extends EvaluationResult {
   RealResult({required this.mantissa, required this.scale});
 
   @override
-  String get value => '${mantissa}e-${scale}';
+  String get value => '${mantissa}e$scale';
+
+  @override
+  bool get isNegative => mantissa < BigInt.zero;
 }
 
 /// Variant of [EvaluationResult] for when the result is a rational number, represented as a fraction of two [BigInt]s: [numerator] and [denominator].
@@ -34,6 +46,11 @@ class RationalResult extends RealResult {
 
   RationalResult({required this.numerator, required this.denominator})
     : super(mantissa: BigInt.zero, scale: 0) {
+    // Check for division by zero
+    if (denominator == BigInt.zero) {
+      throw ArgumentError('Denominator cannot be zero');
+    }
+
     // Reduce the fraction to its simplest form
     final gcd = numerator.gcd(denominator);
     numerator = numerator ~/ gcd;
@@ -48,6 +65,15 @@ class RationalResult extends RealResult {
 
   @override
   String get value => '$numerator/$denominator';
+
+  @override
+  bool get isInteger => denominator == BigInt.one;
+
+  @override
+  bool get isNegative => numerator < BigInt.zero;
+
+  @override
+  bool get isZero => numerator == BigInt.zero;
 }
 
 /// Variant of [EvaluationResult] for when an error occurs during the evaluation of an [Expression], such as division by zero or invalid input.
