@@ -28,6 +28,9 @@ class MathCore {
 
   /// Recursively evaluates the value of the given [expression] to the specified [precision].
   static void evaluateExpression(Expression expression, int precision) {
+    // Check, whether we can reuse the cached result
+    if (_canUseCached(expression.value, precision)) return;
+
     // Based on the type of the expression, branch out to the appropriate evaluation logic
     switch (expression) {
       // 1, 2, -0.5, etc.
@@ -177,5 +180,23 @@ class MathCore {
 
     // Evaluate the binary expression using the constructive real math logic
     RealMath.EvaluateBinaryExpression(binary, precision);
+  }
+
+  /// Helper function to check, whether we can use the cached [result] of a subtree evaluation based on the required [precision]
+  static bool _canUseCached(EvaluationResult? result, int presicion) {
+    // If the result is null, it means that the subtree hasn't been evaluated yet, so we can't use the cached result
+    if (result == null) return false;
+
+    // If the result is an error or indeterminate, we can use the cached result regardless of the required precision
+    if (result is ErrorResult || result is IndeterminateResult) return true;
+
+    // If the result is a rational number, we can use the cached result regardless of the required precision
+    if (result is RationalResult) return result.scale >= presicion;
+
+    // If the result is a real number, we can only use the cached result if its precision is greater than or equal to the required precision
+    if (result is RealResult) return result.scale >= presicion;
+
+    // This codepath should never be reached but we return false just to be safe
+    return false;
   }
 }
