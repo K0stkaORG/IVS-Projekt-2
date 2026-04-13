@@ -152,9 +152,9 @@ class RationalMath {
     RationalResult base = expression.leftArg!.value as RationalResult,
         exponent = expression.rightArg!.value as RationalResult;
 
-    if (base.isZero && exponent.isNegative) {
+    if (base.isZero && (exponent.isNegative || exponent.isZero)) {
       expression.value = ErrorResult(
-        "Zero cannot be raised to a negative power",
+        "Zero cannot be raised to a non-positive power",
       );
       return;
     }
