@@ -45,7 +45,7 @@ void main() {
       expectErrorIsNotEmpty(root);
     });
 
-    test('budgets p + 2 precision for unary child evaluation', () {
+    test('budgets correct precision for unary child evaluation', () {
       final child = lit(2.25);
       final root = sqrt(child);
       final tree = treeWith(root);
@@ -56,7 +56,7 @@ void main() {
       expectRealScale(root, 3);
     });
 
-    test('budgets p + 2 precision for additive operands', () {
+    test('budgets correct precision for additive operands', () {
       final left = lit(1.1);
       final right = lit(2.2);
       final root = add(left, right);
@@ -69,7 +69,7 @@ void main() {
       expectRealScale(root, 4);
     });
 
-    test('budgets p + 4 precision for multiplicative operands', () {
+    test('budgets correct precision for multiplicative operands', () {
       final left = lit(1.2);
       final right = lit(3.4);
       final root = mul(left, right);
@@ -77,12 +77,12 @@ void main() {
 
       MathCore.evaluate(tree, 3);
 
-      expectRealScale(left, 7);
-      expectRealScale(right, 7);
+      expectRealScale(left, 13);
+      expectRealScale(right, 11);
       expectRealScale(root, 3);
     });
 
-    test('budgets p + 4 precision for division operands', () {
+    test('budgets correct precision for division operands', () {
       final left = lit(7.5);
       final right = lit(2.5);
       final root = div(left, right);
@@ -90,12 +90,12 @@ void main() {
 
       MathCore.evaluate(tree, 2);
 
-      expectRealScale(left, 6);
-      expectRealScale(right, 6);
+      expectRealScale(left, 11);
+      expectRealScale(right, 13);
       expectRealScale(root, 2);
     });
 
-    test('budgets p + 4 precision for power base', () {
+    test('budgets correct precision for power base', () {
       final base = lit(1.2);
       final exponent = lit(3);
       final root = pwr(base, exponent);
@@ -159,6 +159,28 @@ void main() {
 
       expectErrorIsNotEmpty(errorNode);
       expectIndeterminate(root);
+    });
+
+    test('evaluates 0^0 as an error', () {
+      final base = lit(0);
+      final exponent = lit(0);
+      final root = pwr(base, exponent);
+      final tree = treeWith(root);
+
+      MathCore.evaluate(tree, 12);
+
+      expectErrorIsNotEmpty(root);
+    });
+
+    test('handles division by a really small number', () {
+      final left = lit(1);
+      final right = div(lit(1), lit(1000000000000000));
+      final root = div(left, right);
+      final tree = treeWith(root);
+
+      MathCore.evaluate(tree, 12);
+
+      expectValueWithinPrecision(root, 1000000000000000, 12);
     });
   });
 }

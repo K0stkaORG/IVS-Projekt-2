@@ -95,7 +95,7 @@ void main() {
 
         MathCore.evaluate(tree, 12);
 
-        expectError(root, 'Factorial of negative value');
+        expectError(root, 'Factorial is only defined for non-negative integers');
       });
 
       test('factorial of non-integer reports error', () {

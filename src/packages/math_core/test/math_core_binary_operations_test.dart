@@ -178,6 +178,17 @@ void main() {
 
         expectErrorIsNotEmpty(root);
       });
+
+      test('division of zero by zero records an error', () {
+        final left = lit(0);
+        final right = lit(0);
+        final root = div(left, right);
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 12);
+
+        expectErrorIsNotEmpty(root);
+      });
     });
 
     group('power', () {
@@ -261,6 +272,17 @@ void main() {
       test('raises zero to a negative power reports error', () {
         final left = lit(0);
         final right = lit(-2);
+        final root = pwr(left, right);
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 12);
+
+        expectErrorIsNotEmpty(root);
+      });
+
+      test('raises zero to zero power reports error', () {
+        final left = lit(0);
+        final right = lit(0);
         final root = pwr(left, right);
         final tree = treeWith(root);
 
