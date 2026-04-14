@@ -35,7 +35,7 @@ void main() {
         numerator: BigInt.from(67),
         denominator: BigInt.one,
       );
-      final expr = LiteralExpression(value: value);
+      final expr = LiteralExpression(equationForm: '67', numericValue: value);
 
       expect(expr.value, same(value));
       expect(expr.parent, isNull);
@@ -46,15 +46,21 @@ void main() {
         numerator: BigInt.from(-67),
         denominator: BigInt.one,
       );
-      final expr = LiteralExpression(value: value);
+      final expr = LiteralExpression(equationForm: '-67', numericValue: value);
 
       expect(expr.value, same(value));
       expect(expr.parent, isNull);
     });
 
     test('Float', () {
-      final value = RealResult(mantissa: BigInt.from(6769), scale: 2);
-      final expr = LiteralExpression(value: value);
+      final value = RationalResult(
+        numerator: BigInt.from(6769),
+        denominator: BigInt.from(100),
+      );
+      final expr = LiteralExpression(
+        equationForm: '67.69',
+        numericValue: value,
+      );
 
       expect(expr.value, same(value));
       expect(expr.parent, isNull);
@@ -67,13 +73,15 @@ void main() {
 
     setUp(() {
       arg1 = LiteralExpression(
-        value: RationalResult(
+        equationForm: '69',
+        numericValue: RationalResult(
           numerator: BigInt.from(69),
           denominator: BigInt.one,
         ),
       );
       arg2 = LiteralExpression(
-        value: RationalResult(
+        equationForm: '420',
+        numericValue: RationalResult(
           numerator: BigInt.from(420),
           denominator: BigInt.one,
         ),

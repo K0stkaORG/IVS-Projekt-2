@@ -23,7 +23,8 @@ void main() {
     late LiteralExpression nextExpression;
     setUp(() {
       nextExpression = LiteralExpression(
-        value: RationalResult(
+        equationForm: '69',
+        numericValue: RationalResult(
           numerator: BigInt.from(69),
           denominator: BigInt.one,
         ),
