@@ -1,5 +1,5 @@
 name: stddev
-description: "CLI tool for stddev"
+description: "CLI tool for standard deviation calculation."
 publish_to: "none"
 version: 0.1.0
 
