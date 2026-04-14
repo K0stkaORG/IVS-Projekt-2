@@ -1,7 +1,15 @@
+import 'package:syntax_tree/evaluation_result.dart';
 import 'package:syntax_tree/expression.dart';
 
 class LiteralExpression extends Expression {
-  LiteralExpression({super.parent, super.value});
+  late String equationForm;
+  late EvaluationResult numericValue;
+
+  LiteralExpression({
+    super.parent,
+    required this.equationForm,
+    required this.numericValue,
+  }) : super(value: numericValue);
 }
 
 class AddExpression extends BinaryExpression {
