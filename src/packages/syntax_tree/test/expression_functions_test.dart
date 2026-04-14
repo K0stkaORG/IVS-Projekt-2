@@ -24,7 +24,7 @@ void main() {
     setUp(() {
       nextExpression = LiteralExpression(
         equationForm: '69',
-        numericValue: RationalResult(
+        value: RationalResult(
           numerator: BigInt.from(69),
           denominator: BigInt.one,
         ),
