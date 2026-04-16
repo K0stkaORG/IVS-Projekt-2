@@ -53,19 +53,39 @@ class SyntaxTree {
     String buffer = "";
     final queue = Queue<Expression>();
 
-    Expression? target;
-    Expression? oldTarget;
+    Expression? target = root;
+    Expression? oldTarget = root;
 
     for (int idx = 0; idx < equation.length; idx++) {
     switch (equation[idx]) {
         case '(':
-            continue;
+            if (buffer.isNotEmpty) {
+                queue.add(_parseBuffer(buffer));
+                buffer = "";
+            } else {
+                continue;
+            }
         case ' ':
           if (buffer.isNotEmpty) {
             queue.add(_parseBuffer(buffer));
             buffer = "";
+          } else {
+            continue;
           }
-          break;
+        case '+':
+            if (queue.isNotEmpty) {
+                Expression expr = AddExpression(leftArg: queue.removeLast());
+                _addTreeExpression(target, expr);
+                target = expr;
+                oldTarget = target;
+            }
+        case '*':
+            if (queue.isNotEmpty) {
+                Expression expr = MulExpression(leftArg: queue.removeLast());
+                _addTreeExpression(target, expr);
+                target = expr;
+                oldTarget = target;
+            }
         default:
           buffer += equation[idx];
           break;
