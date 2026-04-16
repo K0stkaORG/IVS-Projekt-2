@@ -88,6 +88,7 @@ class SyntaxTree {
 }
 
 class _EquationParser {
+// TODO: PWR, ROOT
   final String input;
   int _index = 0;
 
@@ -138,12 +139,17 @@ class _EquationParser {
     while (true) {
       _skipWhitespace();
 
-      if (!_match('*')) {
+      BinaryExpression? expr;
+
+      if (_match('*')) {
+        expr = MulExpression(leftArg: left);
+      } else if (_match('/')) {
+        expr = DivExpression(leftArg: left);
+      } else {
         return left;
       }
 
       final right = _parsePostfix();
-      final expr = MulExpression(leftArg: left);
 
       left.parent = expr;
       expr.rightArg = right;
@@ -222,14 +228,13 @@ class _EquationParser {
   }
 
   UnaryExpression? _tryReadFunctionName() {
-    if (_matchWord('asin')) return ASinExpression();
-    if (_matchWord('acos')) return ACosExpression();
-    if (_matchWord('atan')) return ATanExpression();
+    if (_matchWord('arcsin')) return ASinExpression();
+    if (_matchWord('arccos')) return ACosExpression();
+    if (_matchWord('arctan')) return ATanExpression();
     if (_matchWord('sin')) return SinExpression();
     if (_matchWord('cos')) return CosExpression();
     if (_matchWord('tan')) return TanExpression();
     if (_matchWord('ln')) return LnExpression();
-    if (_matchWord('abs')) return AbsExpression();
 
     return null;
   }
@@ -292,6 +297,7 @@ class _EquationParser {
         char == '-' ||
         char == '+' ||
         char == '*' ||
+        char == '/' ||
         char == '(' ||
         char == ')' ||
         char == '{' ||
