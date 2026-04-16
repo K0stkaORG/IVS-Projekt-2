@@ -5,15 +5,6 @@ class Expression {
   EvaluationResult? value;
 
   Expression({this.value});
-
-  void replaceWith(Expression replacement) {
-    // replace expression with different one
-  }
-
-  void applyExpression(Object op, {Expression? nextExpression}) {
-    // applies operation onto Expression,
-    // optionally bind next Expression and the other argument
-  }
 }
 
 class BinaryExpression extends Expression {
