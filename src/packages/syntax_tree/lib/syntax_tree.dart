@@ -1,6 +1,4 @@
-import 'dart:collection';
-
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:syntax_tree/expression.dart';
 import 'package:syntax_tree/expression_types.dart';
 
@@ -14,198 +12,9 @@ class SyntaxTree {
     root = null;
   }
 
-  void _replaceNode(Expression oldNode, Expression newNode) {
-    if (identical(oldNode, newNode)) {
-      return;
-    }
-
-    final parent = oldNode.parent;
-
-    newNode.parent = parent;
-    oldNode.parent = newNode;
-
-    if (newNode is BinaryExpression) {
-      newNode.leftArg = oldNode;
-    } else if (newNode is UnaryExpression) {
-      newNode.arg = oldNode;
-    }
-
-    if (parent == null) {
-      root = newNode;
-    } else if (parent is BinaryExpression) {
-      if (identical(parent.leftArg, oldNode)) {
-        parent.leftArg = newNode;
-      } else if (identical(parent.rightArg, oldNode)) {
-        parent.rightArg = newNode;
-      }
-    } else if (parent is UnaryExpression) {
-      if (identical(parent.arg, oldNode)) {
-        parent.arg = newNode;
-      }
-    }
-  }
-
-  /// Adds an expression to the syntax tree. If the tree is empty, the
-  /// expression becomes the root.
-  void _addTreeExpression(Expression? target, Expression expr) {
-    if (target == null) {
-      root = expr;
-      return;
-    }
-
-    if (target is BinaryExpression) {
-      if (target.rightArg == null) {
-        expr.parent = target;
-        target.rightArg = expr;
-      } else {
-        _replaceNode(target, expr);
-      }
-    } else if (target is UnaryExpression) {
-      if (target.arg == null) {
-        expr.parent = target;
-        target.arg = expr;
-      } else {
-        _replaceNode(target, expr);
-      }
-    }
-  }
-
-  Expression _parseBuffer(String buffer) {
-    switch (buffer.toLowerCase()) {
-      case 'sin':
-        return SinExpression();
-      case 'cos':
-        return CosExpression();
-      case 'tan':
-        return TanExpression();
-      case 'asin':
-        return ASinExpression();
-      case 'acos':
-        return ACosExpression();
-      case 'atan':
-        return ATanExpression();
-      case 'ln':
-        return LnExpression();
-      case 'abs':
-        return AbsExpression();
-      default:
-        if (buffer.endsWith('!')) {
-          return FactExpression(
-            arg: LiteralExpression(
-              equationForm: buffer.substring(0, buffer.length - 1),
-            ),
-          );
-        } else {
-          return LiteralExpression(equationForm: buffer);
-        }
-    }
-  }
-
   void parseEquation(String equation) {
     clear();
-
-    String buffer = '';
-    final queue = Queue<Expression>();
-    Expression? target;
-
-    void pushBufferToQueue() {
-      if (buffer.isEmpty) return;
-      queue.add(_parseBuffer(buffer));
-      buffer = '';
-    }
-
-    void attachBufferToTarget() {
-      if (buffer.isEmpty) return;
-      _addTreeExpression(target, _parseBuffer(buffer));
-      buffer = '';
-    }
-
-    for (int idx = 0; idx < equation.length; idx++) {
-      switch (equation[idx]) {
-        case '(':
-          {
-            if (buffer.isNotEmpty) {
-              final expr = _parseBuffer(buffer);
-              buffer = '';
-
-              if (expr is UnaryExpression) {
-                _addTreeExpression(target, expr);
-                target = expr;
-              } else {
-                queue.add(expr);
-              }
-            }
-            break;
-          }
-
-        case ')':
-        case '}':
-          {
-            if (buffer.isNotEmpty) {
-              attachBufferToTarget();
-            } else if (queue.isNotEmpty) {
-              _addTreeExpression(target, queue.removeLast());
-            }
-
-            target = target?.parent;
-            break;
-          }
-
-        case '{':
-          {
-            // In your serialized format this is just a grouping marker.
-            break;
-          }
-
-        case ' ':
-          {
-            pushBufferToQueue();
-            break;
-          }
-
-        case '+':
-          {
-            pushBufferToQueue();
-
-            if (queue.isNotEmpty) {
-              final expr = AddExpression(leftArg: queue.removeLast());
-              _addTreeExpression(target, expr);
-              target = expr;
-            }
-            break;
-          }
-
-        case '*':
-          {
-            pushBufferToQueue();
-
-            if (queue.isNotEmpty) {
-              final expr = MulExpression(leftArg: queue.removeLast());
-              _addTreeExpression(target, expr);
-              target = expr;
-            }
-            break;
-          }
-
-        default:
-          {
-            buffer += equation[idx];
-            break;
-          }
-      }
-    }
-
-    if (buffer.isNotEmpty) {
-      final expr = _parseBuffer(buffer);
-
-      if (root == null) {
-        root = expr;
-      } else {
-        _addTreeExpression(target, expr);
-      }
-    } else if (root == null && queue.isNotEmpty) {
-      root = queue.removeLast();
-    }
+    root = _EquationParser(equation).parse();
   }
 
   String toTreeString() {
@@ -214,7 +23,6 @@ class SyntaxTree {
     }
 
     final lines = <String>['root: ${_expressionLabel(root!)}'];
-
     _writeChildren(root!, lines, '');
     return lines.join('\n');
   }
@@ -263,6 +71,10 @@ class SyntaxTree {
       return 'Add(+)';
     }
 
+    if (expr is SubExpression) {
+      return 'Sub(-)';
+    }
+
     if (expr is MulExpression) {
       return 'Mul(*)';
     }
@@ -273,4 +85,219 @@ class SyntaxTree {
 
     return expr.runtimeType.toString();
   }
+}
+
+class _EquationParser {
+  final String input;
+  int _index = 0;
+
+  _EquationParser(this.input);
+
+  Expression parse() {
+    final expr = _parseAddition();
+    _skipWhitespace();
+
+    if (!_isAtEnd) {
+      throw FormatException(
+        'Unexpected token "${input[_index]}" at position $_index.',
+      );
+    }
+
+    return expr;
+  }
+
+  Expression _parseAddition() {
+    var left = _parseMultiplication();
+
+    while (true) {
+      _skipWhitespace();
+
+      BinaryExpression? expr;
+
+      if (_match('+')) {
+        expr = AddExpression(leftArg: left);
+      } else if (_match('-')) {
+        expr = SubExpression(leftArg: left);
+      } else {
+        return left;
+      }
+
+      final right = _parseMultiplication();
+
+      left.parent = expr;
+      expr.rightArg = right;
+      right.parent = expr;
+
+      left = expr;
+    }
+  }
+
+  Expression _parseMultiplication() {
+    var left = _parsePostfix();
+
+    while (true) {
+      _skipWhitespace();
+
+      if (!_match('*')) {
+        return left;
+      }
+
+      final right = _parsePostfix();
+      final expr = MulExpression(leftArg: left);
+
+      left.parent = expr;
+      expr.rightArg = right;
+      right.parent = expr;
+
+      left = expr;
+    }
+  }
+
+  Expression _parsePostfix() {
+    var expr = _parsePrimary();
+
+    while (true) {
+      _skipWhitespace();
+
+      if (!_match('!')) {
+        return expr;
+      }
+
+      final fact = FactExpression(arg: expr);
+      expr.parent = fact;
+      expr = fact;
+    }
+  }
+
+  Expression _parsePrimary() {
+    _skipWhitespace();
+
+    final functionCall = _tryParseFunctionCall();
+    if (functionCall != null) {
+      return functionCall;
+    }
+
+    if (_match('(')) {
+      final expr = _parseAddition();
+      _skipWhitespace();
+      _expect(')');
+      return expr;
+    }
+
+    if (_match('{')) {
+      final expr = _parseAddition();
+      _skipWhitespace();
+      _expect('}');
+      return expr;
+    }
+
+    return _parseLiteral();
+  }
+
+  Expression? _tryParseFunctionCall() {
+    _skipWhitespace();
+
+    final start = _index;
+    final function = _tryReadFunctionName();
+
+    if (function == null) {
+      return null;
+    }
+
+    _skipWhitespace();
+
+    if (!_match('(')) {
+      _index = start;
+      return null;
+    }
+
+    final arg = _parseAddition();
+    _skipWhitespace();
+    _expect(')');
+
+    function.arg = arg;
+    arg.parent = function;
+
+    return function;
+  }
+
+  UnaryExpression? _tryReadFunctionName() {
+    if (_matchWord('asin')) return ASinExpression();
+    if (_matchWord('acos')) return ACosExpression();
+    if (_matchWord('atan')) return ATanExpression();
+    if (_matchWord('sin')) return SinExpression();
+    if (_matchWord('cos')) return CosExpression();
+    if (_matchWord('tan')) return TanExpression();
+    if (_matchWord('ln')) return LnExpression();
+    if (_matchWord('abs')) return AbsExpression();
+
+    return null;
+  }
+
+  Expression _parseLiteral() {
+    _skipWhitespace();
+
+    final start = _index;
+
+    while (!_isAtEnd && !_isDelimiter(input[_index])) {
+      _index++;
+    }
+
+    if (start == _index) {
+      throw FormatException('Expected literal at position $_index.');
+    }
+
+    return LiteralExpression(equationForm: input.substring(start, _index));
+  }
+
+  void _skipWhitespace() {
+    while (!_isAtEnd && input[_index].trim().isEmpty) {
+      _index++;
+    }
+  }
+
+  void _expect(String char) {
+    if (!_match(char)) {
+      throw FormatException('Expected "$char" at position $_index.');
+    }
+  }
+
+  bool _match(String char) {
+    if (_isAtEnd || input[_index] != char) {
+      return false;
+    }
+
+    _index++;
+    return true;
+  }
+
+  bool _matchWord(String word) {
+    final end = _index + word.length;
+
+    if (end > input.length) {
+      return false;
+    }
+
+    final part = input.substring(_index, end).toLowerCase();
+    if (part != word) {
+      return false;
+    }
+
+    _index = end;
+    return true;
+  }
+
+  bool _isDelimiter(String char) {
+    return char.trim().isEmpty ||
+        char == '-' ||
+        char == '+' ||
+        char == '*' ||
+        char == '(' ||
+        char == ')' ||
+        char == '{' ||
+        char == '}' ||
+        char == '!';
+  }
+
+  bool get _isAtEnd => _index >= input.length;
 }
