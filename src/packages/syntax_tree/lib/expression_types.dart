@@ -31,8 +31,44 @@ class PwrExpression extends BinaryExpression {
   PwrExpression({super.value, super.leftArg, super.rightArg});
 }
 
-class SqrtExpression extends UnaryExpression {
-  SqrtExpression({super.value, super.arg});
+class RootExpression extends BinaryExpression {
+  RootExpression({super.value, super.leftArg, super.rightArg});
+}
+
+class LogExpression extends BinaryExpression {
+  LogExpression({super.value, super.leftArg, super.rightArg});
+}
+
+class SinExpression extends UnaryExpression {
+  SinExpression({super.value, super.arg});
+}
+
+class CosExpression extends UnaryExpression {
+  CosExpression({super.value, super.arg});
+}
+
+class ASinExpression extends UnaryExpression {
+  ASinExpression({super.value, super.arg});
+}
+
+class ACosExpression extends UnaryExpression {
+  ACosExpression({super.value, super.arg});
+}
+
+class ATanExpression extends UnaryExpression {
+  ATanExpression({super.value, super.arg});
+}
+
+class TanExpression extends UnaryExpression {
+  TanExpression({super.value, super.arg});
+}
+
+class LnExpression extends UnaryExpression {
+  LnExpression({super.value, super.arg});
+}
+
+class AbsExpression extends UnaryExpression {
+  AbsExpression({super.value, super.arg});
 }
 
 class FactExpression extends UnaryExpression {
