@@ -8,33 +8,33 @@ class LiteralExpression extends Expression {
   /// Literal expressions can't be negative
   late String equationForm;
 
-  LiteralExpression({super.parent, required this.equationForm, super.value});
+  LiteralExpression({required this.equationForm, super.value});
 }
 
 class AddExpression extends BinaryExpression {
-  AddExpression({super.parent, super.value, super.leftArg, super.rightArg});
+  AddExpression({super.value, super.leftArg, super.rightArg});
 }
 
 class SubExpression extends BinaryExpression {
-  SubExpression({super.parent, super.value, super.leftArg, super.rightArg});
+  SubExpression({super.value, super.leftArg, super.rightArg});
 }
 
 class MulExpression extends BinaryExpression {
-  MulExpression({super.parent, super.value, super.leftArg, super.rightArg});
+  MulExpression({super.value, super.leftArg, super.rightArg});
 }
 
 class DivExpression extends BinaryExpression {
-  DivExpression({super.parent, super.value, super.leftArg, super.rightArg});
+  DivExpression({super.value, super.leftArg, super.rightArg});
 }
 
 class PwrExpression extends BinaryExpression {
-  PwrExpression({super.parent, super.value, super.leftArg, super.rightArg});
+  PwrExpression({super.value, super.leftArg, super.rightArg});
 }
 
 class SqrtExpression extends UnaryExpression {
-  SqrtExpression({super.parent, super.value, super.arg});
+  SqrtExpression({super.value, super.arg});
 }
 
 class FactExpression extends UnaryExpression {
-  FactExpression({super.parent, super.value, super.arg});
+  FactExpression({super.value, super.arg});
 }
