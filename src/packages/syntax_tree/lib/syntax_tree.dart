@@ -18,7 +18,32 @@ class SyntaxTree {
       if (target == null) {
           target = expr;
       } else {
-
+          if (target is BinaryExpression) {
+              if (target.rightArg == null) {
+                  expr.parent = target;
+                  target.rightArg = expr;
+              } else {
+                expr.parent = target.parent;
+                target.parent = expr;
+                if (expr.runtimeType is BinaryExpression) {
+                        (expr as BinaryExpression).leftArg = target;
+                } else if (expr.runtimeType is UnaryExpression) {
+                        (expr as UnaryExpression).arg = target;
+                }
+              }
+          } else if (target is UnaryExpression) {
+              if (target.arg == null) {
+                  target.arg = expr;
+              } else {
+                  expr.parent = target.parent;
+                  target.parent = expr;
+                  if (expr.runtimeType is BinaryExpression) {
+                          (expr as BinaryExpression).leftArg = target;
+                  } else if (expr.runtimeType is UnaryExpression) {
+                          (expr as UnaryExpression).arg = target;
+                  }
+              }
+          }
       }
   }
 

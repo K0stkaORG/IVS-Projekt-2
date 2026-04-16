@@ -1,7 +1,7 @@
 import 'package:syntax_tree/evaluation_result.dart';
 
 class Expression {
-  Expression? _parent;
+  Expression? parent;
   EvaluationResult? value;
 
   Expression({this.value});
