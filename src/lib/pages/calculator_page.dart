@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:math_expressions/math_expressions.dart';
 import 'package:math_keyboard/math_keyboard.dart';
+import 'package:syntax_tree/syntax_tree.dart';
 // ignore: implementation_imports
 import 'package:math_keyboard/src/foundation/node.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -192,6 +193,25 @@ class _CalculatorPageState extends State<CalculatorPage> {
     _expressionFocusNode.requestFocus();
   }
 
+  final SyntaxTree tree = SyntaxTree();
+  void _calculateExpression() {
+    try {
+      final raw = _expressionController
+          .currentEditingValue(); // TeX string from MathField
+      final parsed = TeXParser(raw).parse();
+
+      debugPrint('Raw expression: $raw');
+      debugPrint('Parsed expression: $parsed');
+
+      tree.clear();
+      tree.parseEquation(parsed.toString());
+      tree.printTree();
+
+      // TODO: set the state of the result bar with the evaluated result
+    } catch (e) {
+      debugPrint('Error parsing expression: $e');
+    }
+  }
   /// Evaluates the expression and stores it as a history item.
   void _calculateExpression() {
     final String tex = _expressionController.currentEditingValue(
@@ -375,6 +395,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     );
   }
 
+
   /// Builds the calculator UI layout.
   @override
   Widget build(BuildContext context) {
@@ -383,53 +404,32 @@ class _CalculatorPageState extends State<CalculatorPage> {
         title: widget.title,
         onAboutSelected: _showAboutDialog,
       ),
-      body: CallbackShortcuts(
-        bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.enter): _calculateExpression,
-          const SingleActivator(LogicalKeyboardKey.numpadEnter):
-              _calculateExpression,
-        },
-        child: Focus(
-          autofocus: true,
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final bool useSplitLayout =
-                    constraints.maxWidth >= _splitLayoutWidth;
-                final double expressionHeight = (constraints.maxHeight * 0.22)
-                    .clamp(120.0, 180.0);
-                const double resultHeight = 96.0;
-
-                return Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: expressionHeight,
-                        child: CalculatorExpressionField(
-                          controller: _expressionController,
-                          focusNode: _expressionFocusNode,
-                          onSubmitRequested: _calculateExpression,
-                          errorText: _expressionErrorText,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: resultHeight,
-                        child: CalculatorResultBar(
-                          resultText: _resultText,
-                          onCalculatePressed: _calculateExpression,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: useSplitLayout
-                            ? _buildSplitContent()
-                            : _buildCompactContent(),
-                      ),
-                    ],
-                  ),
-                );
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: [
+          CalculatorExpressionField(
+            controller: _expressionController,
+            focusNode: _expressionFocusNode,
+          ).container(height: 150),
+          CalculatorResultBar(
+            resultText: '0',
+            onCalculatePressed: _calculateExpression,
+          ).container(height: 96),
+          [
+            CalculatorHistoryPanel(
+              historyItems: _historyItems,
+              onClearHistory: () {},
+              onReuseEntry: (_) {},
+            ).expanded1,
+            CalculatorFunctionPad(
+              functionRows: _functionRows,
+              onDeletePressed: _backspace,
+              onClearPressed: _clearExpression,
+              onFractionPressed: () {
+                _expressionController.addFunction(r'\frac', [
+                  TeXArg.braces,
+                  TeXArg.braces,
+                ]);
               },
             ),
           ),
