@@ -65,6 +65,18 @@ class SyntaxTree {
             } else {
                 continue;
             }
+        case ')':
+            if (queue.isNotEmpty) {
+                Expression expr = queue.removeLast();
+                _addTreeExpression(target, expr);
+                target = oldTarget;
+            } else {
+                continue;
+            }
+        case '{':
+            oldTarget = target;
+            target = queue.last;
+        case '}':
         case ' ':
           if (buffer.isNotEmpty) {
             queue.add(_parseBuffer(buffer));
