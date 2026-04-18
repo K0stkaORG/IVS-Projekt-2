@@ -1,4 +1,5 @@
 import "package:math_core/math_core.dart";
+import "package:math_core/series_cache.dart";
 import "package:test/test.dart";
 
 import "helpers.dart";
@@ -14,6 +15,16 @@ void main() {
 
         expectValue(root, "0");
         expectDecimalValue(root, "0.0000");
+      });
+
+      test("zero with zero precision", () {
+        final root = lit("0.0");
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 0);
+
+        expectValue(root, "0");
+        expectDecimalValue(root, "0");
       });
 
       test("positive integer", () {
@@ -74,8 +85,7 @@ void main() {
 
         MathCore.evaluate(tree, 10);
 
-        expectValue(root, "pi");
-        expectDecimalValueOneOf(root, ["3.1415926535", "3.1415926536"]);
+        expectValue(root, "3.1415926535");
       });
 
       test("e", () {
@@ -84,8 +94,45 @@ void main() {
 
         MathCore.evaluate(tree, 10);
 
-        expectValue(root, "e");
-        expectDecimalValueOneOf(root, ["2.7182818284", "2.7182818285"]);
+        expectValue(root, "2.7182818284");
+      });
+
+      test("pi pause/resume calculation", () {
+        resetSeriesCaches();
+
+        final root = lit("pi");
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 4);
+
+        expectValue(root, "3.1415");
+
+        MathCore.evaluate(tree, 10);
+
+        expectValue(root, "3.1415926535");
+
+        MathCore.evaluate(tree, 4);
+
+        expectValue(root, "3.1415");
+      });
+
+      test("e pause/resume calculation", () {
+        resetSeriesCaches();
+
+        final root = lit("e");
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 4);
+
+        expectValue(root, "2.7182");
+
+        MathCore.evaluate(tree, 10);
+
+        expectValue(root, "2.7182818284");
+
+        MathCore.evaluate(tree, 4);
+
+        expectValue(root, "2.7182");
       });
     });
 
