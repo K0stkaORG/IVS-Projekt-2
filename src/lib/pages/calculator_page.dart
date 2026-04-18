@@ -201,9 +201,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
     try {
       final raw = _expressionController
           .currentEditingValue(); // TeX string from MathField
-      final parsed = CustomTeXParser(raw).parse();
-
       debugPrint('Raw expression: $raw');
+      final parsed = CustomTeXParser(raw).parse();
       debugPrint('Parsed expression: $parsed');
 
       tree.clear();
