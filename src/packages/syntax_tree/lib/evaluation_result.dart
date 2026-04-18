@@ -21,12 +21,20 @@ abstract class EvaluationResult {
 /// - 1.25 would be represented as mantissa = 0b101 and scale = -2
 /// - 2 would be represented as mantissa = 0b1 and scale = 1
 ///
-/// The [value] getter returns the string representation of the real number using . as the decimal place separator
+/// The [value] getter returns the string representation of the real number using . as the decimal place separator.
+/// The number of digits after the decimal point is determined by [precision], which is the number of digits considered
+/// to be correct in base 10.
 class RealResult extends EvaluationResult {
   BigInt mantissa;
   int scale;
 
-  RealResult({required this.mantissa, required this.scale});
+  int precision;
+
+  RealResult({
+    required this.mantissa,
+    required this.scale,
+    required this.precision,
+  });
 
   @override
   String get value {
@@ -50,7 +58,11 @@ class RealResult extends EvaluationResult {
 
     // Split the string into the integer part and the fractional part
     final integerPart = paddedString.substring(0, paddedString.length + scale);
-    final fractionalPart = paddedString.substring(paddedString.length + scale);
+    final fractionalPart = paddedString.substring(
+      paddedString.length + scale,
+      // Limit the fractional part to the specified precision
+      paddedString.length + scale + precision,
+    );
 
     // Add the sign back if the mantissa is negative
     final sign = mantissa < BigInt.zero ? '-' : '';
@@ -77,7 +89,7 @@ class RationalResult extends RealResult {
   BigInt denominator;
 
   RationalResult({required this.numerator, required this.denominator})
-    : super(mantissa: BigInt.zero, scale: 0) {
+    : super(mantissa: BigInt.zero, scale: 0, precision: 0) {
     // Check for division by zero
     if (denominator == BigInt.zero) {
       throw ArgumentError('Denominator cannot be zero');
