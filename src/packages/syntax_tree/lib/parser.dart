@@ -22,7 +22,7 @@ class EquationParser {
   }
 
   Expression _parseAddition() {
-    var left = _parseMultiplication();
+    var left = _parseBinaryOperation();
 
     while (true) {
       _skipWhitespace();
@@ -37,7 +37,7 @@ class EquationParser {
         return left;
       }
 
-      final right = _parseMultiplication();
+      final right = _parseBinaryOperation();
 
       left.parent = expr;
       expr.rightArg = right;
@@ -47,7 +47,7 @@ class EquationParser {
     }
   }
 
-  Expression _parseMultiplication() {
+  Expression _parseBinaryOperation() {
     var left = _parsePostfix();
 
     while (true) {
@@ -59,6 +59,8 @@ class EquationParser {
         expr = MulExpression(leftArg: left);
       } else if (_match('/')) {
         expr = DivExpression(leftArg: left);
+      } else if (_match('^')) {
+        expr = PwrExpression(leftArg: left);
       } else {
         return left;
       }
@@ -118,9 +120,9 @@ class EquationParser {
     _skipWhitespace();
 
     final start = _index;
-    final function = _tryReadFunctionName();
+    final functionName = _tryReadFunctionName();
 
-    if (function == null) {
+    if (functionName == null) {
       return null;
     }
 
@@ -131,24 +133,79 @@ class EquationParser {
       return null;
     }
 
-    final arg = _parseAddition();
+    final firstArg = _parseAddition();
     _skipWhitespace();
+
+    Expression? secondArg;
+    if (_match(',')) {
+      secondArg = _parseAddition();
+      _skipWhitespace();
+    }
+
     _expect(')');
 
-    function.arg = arg;
-    arg.parent = function;
+    final unary = _makeUnaryFunction(functionName);
+    if (unary != null) {
+      if (secondArg != null) {
+        throw FormatException(
+          'Function "$functionName" expects 1 argument, got 2 at position $_index.',
+        );
+      }
 
-    return function;
+      unary.arg = firstArg;
+      firstArg.parent = unary;
+      return unary;
+    }
+
+    final binary = _makeBinaryFunction(functionName);
+    if (binary != null) {
+      if (secondArg == null) {
+        throw FormatException(
+          'Function "$functionName" expects 2 arguments, got 1 at position $_index.',
+        );
+      }
+
+      binary.leftArg = firstArg;
+      binary.rightArg = secondArg;
+      firstArg.parent = binary;
+      secondArg.parent = binary;
+      return binary;
+    }
+
+    throw FormatException(
+      'Unknown function "$functionName" at position $start.',
+    );
   }
 
-  UnaryExpression? _tryReadFunctionName() {
-    if (_matchWord('arcsin')) return ASinExpression();
-    if (_matchWord('arccos')) return ACosExpression();
-    if (_matchWord('arctan')) return ATanExpression();
-    if (_matchWord('sin')) return SinExpression();
-    if (_matchWord('cos')) return CosExpression();
-    if (_matchWord('tan')) return TanExpression();
-    if (_matchWord('ln')) return LnExpression();
+  String? _tryReadFunctionName() {
+    if (_matchWord('arcsin')) return 'arcsin';
+    if (_matchWord('arccos')) return 'arccos';
+    if (_matchWord('arctan')) return 'arctan';
+    if (_matchWord('sin')) return 'sin';
+    if (_matchWord('cos')) return 'cos';
+    if (_matchWord('tan')) return 'tan';
+    if (_matchWord('ln')) return 'ln';
+    if (_matchWord('nrt')) return 'nrt';
+    if (_matchWord('log')) return 'log';
+
+    return null;
+  }
+
+  UnaryExpression? _makeUnaryFunction(String functionName) {
+    if (functionName == 'arcsin') return ASinExpression();
+    if (functionName == 'arccos') return ACosExpression();
+    if (functionName == 'arctan') return ATanExpression();
+    if (functionName == 'sin') return SinExpression();
+    if (functionName == 'cos') return CosExpression();
+    if (functionName == 'tan') return TanExpression();
+    if (functionName == 'ln') return LnExpression();
+
+    return null;
+  }
+
+  BinaryExpression? _makeBinaryFunction(String functionName) {
+    if (functionName == 'nrt') return RootExpression();
+    if (functionName == 'log') return LogExpression();
 
     return null;
   }
@@ -157,6 +214,7 @@ class EquationParser {
     _skipWhitespace();
 
     final start = _index;
+    late String number;
 
     while (!_isAtEnd && !_isDelimiter(input[_index])) {
       _index++;
@@ -164,6 +222,11 @@ class EquationParser {
 
     if (start == _index) {
       throw FormatException('Expected literal at position $_index.');
+    }
+
+    number = input.substring(start, _index);
+    if (!number.contains('.')) {
+      number += '.0';
     }
 
     return LiteralExpression(equationForm: input.substring(start, _index));
@@ -211,12 +274,14 @@ class EquationParser {
         char == '-' ||
         char == '+' ||
         char == '*' ||
+        char == '^' ||
         char == '/' ||
         char == '(' ||
         char == ')' ||
         char == '{' ||
         char == '}' ||
-        char == '!';
+        char == '!' ||
+        char == ',';
   }
 
   bool get _isAtEnd => _index >= input.length;
