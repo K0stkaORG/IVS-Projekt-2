@@ -71,7 +71,7 @@ class RealResult extends EvaluationResult {
 /// the rational number can be converted to a real number by performing the division of the [numerator] by the [denominator] and adjusting the [mantissa] and [scale] accordingly.
 /// By default, the [mantissa] and [scale] are set to 0 and are only calculated when necessary.
 ///
-/// The [value] getter returns a string in the form of "numerator/denominator".
+/// The [value] getter returns a string in the form of "numerator/denominator" or just "numerator" if the denominator is 1.
 class RationalResult extends RealResult {
   BigInt numerator;
   BigInt denominator;
@@ -96,7 +96,9 @@ class RationalResult extends RealResult {
   }
 
   @override
-  String get value => '$numerator/$denominator';
+  String get value =>
+      denominator == BigInt.one ? "$numerator" : "$numerator/$denominator";
+  String get decimalValue => super.value;
 
   @override
   bool get isInteger => denominator == BigInt.one;
