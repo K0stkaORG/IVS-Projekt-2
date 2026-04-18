@@ -10,6 +10,7 @@ import 'package:syntax_tree/syntax_tree.dart';
 import 'package:math_keyboard/src/foundation/node.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/custom_tex_parser.dart';
 import '../models/function_button_data.dart';
 import '../models/history_entry.dart';
 import '../widgets/calculator_app_bar.dart';
@@ -176,7 +177,9 @@ class _CalculatorPageState extends State<CalculatorPage> {
     ].contains(text)) {
       _expressionController.addFunction(text, [TeXArg.parentheses]);
     } else if (text == 'abs()') {
-      _expressionController.addLeaf('|');
+      _expressionController.addLeaf(r'\left|');
+      _expressionController.addLeaf(r'\right|');
+      _expressionController.goBack();
     } else {
       _expressionController.addLeaf(text);
     }
@@ -198,7 +201,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     try {
       final raw = _expressionController
           .currentEditingValue(); // TeX string from MathField
-      final parsed = TeXParser(raw).parse();
+      final parsed = CustomTeXParser(raw).parse();
 
       debugPrint('Raw expression: $raw');
       debugPrint('Parsed expression: $parsed');

@@ -2,7 +2,7 @@ import 'package:syntax_tree/expression.dart';
 import 'package:syntax_tree/expression_types.dart';
 
 class EquationParser {
-  // TODO: PWR, ROOT, log, opravit ! a ABS,
+  // TODO: opravit ! a ABS,
   final String input;
   int _index = 0;
 
@@ -187,6 +187,7 @@ class EquationParser {
     if (_matchWord('ln')) return 'ln';
     if (_matchWord('nrt')) return 'nrt';
     if (_matchWord('log')) return 'log';
+    if (_matchWord('abs')) return 'abs';
 
     return null;
   }
@@ -199,6 +200,7 @@ class EquationParser {
     if (functionName == 'cos') return CosExpression();
     if (functionName == 'tan') return TanExpression();
     if (functionName == 'ln') return LnExpression();
+    if (functionName == 'abs') return AbsExpression();
 
     return null;
   }
