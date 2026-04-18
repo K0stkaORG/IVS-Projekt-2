@@ -1,4 +1,5 @@
 import 'package:math_core/error_budgeting.dart';
+import 'package:math_core/literals.dart';
 import 'package:math_core/rational_approximation.dart';
 import 'package:math_core/rational_math.dart';
 import 'package:math_core/real_math.dart';
@@ -57,27 +58,17 @@ class MathCore {
 
   /// Helper function that evaluates a [literal] expression to the specified [precision].
   static void _handleLiteral(LiteralExpression literal, int precision) {
-    // TODO: Implement irrational literals (e.g. pi, e)
-
-    if (literal.value == null) {
-      literal.value = ErrorResult('Invalid literal');
+    // Check that the literal has a valid equation form
+    if (literal.equationForm == "") {
+      literal.value = ErrorResult('Empty literal');
       return;
     }
 
-    if (literal.value is RationalResult) {
-      approximateRationalToPrecision(
-        literal.value as RationalResult,
-        precision,
-      );
-    } else if (literal.value is RealResult) {
-      final realResult = literal.value as RealResult;
-      if (realResult.scale < precision) {
-        realResult.mantissa *= BigInt.from(
-          10,
-        ).pow(precision - realResult.scale);
-        realResult.scale = precision;
-      }
-    }
+    // Based on the type of the literal, pick the appropriate logic for evaluating its value
+    if (Literals.isIrrationalLiteral(literal))
+      Literals.evaluateIrrationalLiteral(literal, precision);
+    else
+      Literals.evaluateRationalLiteral(literal);
   }
 
   /// Helper function that evaluates a [unary] expression to the specified [precision].
