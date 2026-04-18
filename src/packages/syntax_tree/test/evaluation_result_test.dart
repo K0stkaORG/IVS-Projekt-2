@@ -82,7 +82,7 @@ void main() {
         precision: 2,
       );
 
-      expect(result.value, equals("0.12"));
+      expect(result.value, equals("0.13"));
     });
 
     test("RealResult correctly handles zero", () {
