@@ -47,28 +47,55 @@ class RealResult extends EvaluationResult {
     // the mantissa by 5^-scale, convert to base 10 and then shift it to the right by -scale to get the integer part
     // and the fractional part.
 
+    final sign = mantissa < BigInt.zero ? '-' : '';
+    final absMantissa = mantissa.abs();
+
     // Multiply the mantissa by 5^-scale
-    final decimalMantissa = mantissa * BigInt.from(5).pow(-scale);
+    final decimalMantissa = absMantissa * BigInt.from(5).pow(-scale);
+    final totalFractionDigits = -scale;
 
-    // Convert the decimal mantissa to a string in base 10
-    final decimalString = decimalMantissa.abs().toString();
+    // If we need fewer digits than the exact fractional length, round to the requested precision.
+    if (precision < totalFractionDigits) {
+      final drop = totalFractionDigits - precision;
+      final divisor = BigInt.from(10).pow(drop);
 
-    // Pad with leading zeros if necessary
-    final paddedString = decimalString.padLeft(-scale + 1, '0');
+      var rounded = decimalMantissa ~/ divisor;
+      final remainder = decimalMantissa.remainder(divisor);
 
-    // Split the string into the integer part and the fractional part
-    final integerPart = paddedString.substring(0, paddedString.length + scale);
-    final fractionalPart = paddedString.substring(
-      paddedString.length + scale,
-      // Limit the fractional part to the specified precision
-      paddedString.length + scale + precision,
+      // Round to nearest integer (half away from zero).
+      if (remainder * BigInt.from(2) >= divisor) {
+        rounded += BigInt.one;
+      }
+
+      final roundedString = rounded.toString();
+      if (precision == 0) {
+        return '$sign$roundedString';
+      }
+
+      final padded = roundedString.padLeft(precision + 1, '0');
+      final integerPart = padded.substring(0, padded.length - precision);
+      final fractionalPart = padded.substring(padded.length - precision);
+      return '$sign$integerPart.$fractionalPart';
+    }
+
+    // Otherwise, format the full fractional part and pad with zeros if needed.
+    final decimalString = decimalMantissa.toString();
+    final paddedString = decimalString.padLeft(totalFractionDigits + 1, '0');
+    final integerPart = paddedString.substring(
+      0,
+      paddedString.length - totalFractionDigits,
+    );
+    var fractionalPart = paddedString.substring(
+      paddedString.length - totalFractionDigits,
     );
 
-    // Add the sign back if the mantissa is negative
-    final sign = mantissa < BigInt.zero ? '-' : '';
+    if (precision > totalFractionDigits) {
+      fractionalPart = fractionalPart.padRight(precision, '0');
+    }
 
-    // Stitch the integer part and the fractional part together with a decimal point
-    return '$sign$integerPart.$fractionalPart';
+    return precision == 0
+        ? '$sign$integerPart'
+        : '$sign$integerPart.$fractionalPart';
   }
 
   @override
