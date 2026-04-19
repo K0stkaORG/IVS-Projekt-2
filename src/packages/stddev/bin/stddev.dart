@@ -15,88 +15,9 @@ import 'package:syntax_tree/syntax_tree.dart';
 ///   One number printed to stdout (the standard deviation)
 
 /// Formula for standard deviation:
-///   stddev = sqrt( 1/(n - 1) * (sum((x_i - x_sum)^2)) )
-///
-///   x_sum = sum(x_i) / n
+///   stddev = sqrt( 1/(n - 1) * ( sum of squares - (sum of all numbers)^2/n ) )
 
 void main(List<String> args) {
-  final xSum = DivExpression(
-    leftArg: LiteralExpression(
-      value: RationalResult(numerator: BigInt.zero, denominator: BigInt.one),
-    ), // <-- this will be replaced with the sum of the numbers read from stdin
-    rightArg: LiteralExpression(
-      value:
-          null, // <-- this will be replaced with the number of numbers read from stdin
-    ),
-  );
-
-  final tree = SyntaxTree(
-    SqrtExpression(
-      arg: MulExpression(
-        leftArg: LiteralExpression(value: null),
-        rightArg: LiteralExpression(
-          value: RationalResult(
-            numerator: BigInt.zero,
-            denominator: BigInt.one,
-          ),
-        ), // <-- this will be replaced with the sum of the squares of the numbers read from stdin - xSum
-      ),
-    ),
-  );
-
-  MulExpression sumOfSquares =
-      ((tree.root as SqrtExpression).arg as MulExpression);
-
-  int n = 0;
-
-  while (true) {
-    final line = stdin.readLineSync();
-
-    if (line == null) break;
-
-    final numbers = line
-        .split(RegExp(r'\s+'))
-        .where((s) => s.isNotEmpty)
-        .map(BigInt.parse);
-
-    for (final number in numbers) {
-      n++;
-
-      xSum.leftArg = AddExpression(
-        leftArg: xSum.leftArg,
-        rightArg: LiteralExpression(
-          value: RationalResult(numerator: number, denominator: BigInt.one),
-        ),
-      );
-
-      sumOfSquares.rightArg = AddExpression(
-        leftArg: PwrExpression(
-          leftArg: SubExpression(
-            leftArg: LiteralExpression(
-              value: RationalResult(numerator: number, denominator: BigInt.one),
-            ),
-            rightArg: xSum,
-          ),
-          rightArg: LiteralExpression(
-            value: RationalResult(
-              numerator: BigInt.two,
-              denominator: BigInt.one,
-            ),
-          ),
-        ),
-        rightArg: sumOfSquares.rightArg,
-      );
-    }
-  }
-
-  ((tree.root as SqrtExpression).arg as MulExpression).leftArg!.value =
-      RationalResult(numerator: BigInt.one, denominator: BigInt.from(n - 1));
-
-  xSum.rightArg!.value = RationalResult(
-    numerator: BigInt.from(n),
-    denominator: BigInt.one,
-  );
-
   MathCore.evaluate(tree, 10);
 
   print(debugStringifySyntaxTree(tree));
