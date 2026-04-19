@@ -2,7 +2,7 @@ import 'package:math_core/error_budgeting.dart';
 import 'package:math_core/literals.dart';
 import 'package:math_core/rational_approximation.dart';
 import 'package:math_core/rational_math.dart';
-import 'package:math_core/real_math.dart';
+import 'package:math_core/real_math/real_math.dart';
 import 'package:syntax_tree/expression.dart';
 import 'package:syntax_tree/expression_types.dart';
 import 'package:syntax_tree/syntax_tree.dart';
@@ -119,14 +119,16 @@ class MathCore {
     // Based on the result of the child expression evaluation, pick the appropriate logic for the result of this expression
     switch (child.value) {
       // For now, all unary operators only work on the constructive real numbers, so if the child expression is
-      // rational, we need to calculate the real approximation
+      // rational, we need to calculate the real approximation as well
       case RationalResult rationalResult:
         approximateRationalToPrecision(rationalResult, requiredChildPrecision);
         RealMath.EvaluateUnaryExpression(unary, precision);
+        return;
 
       // Handle the real result
       case RealResult():
         RealMath.EvaluateUnaryExpression(unary, precision);
+        return;
 
       // This codepath should never be reached as we already check for errors and indeterminate results above, but we return indeterminate just to be safe
       default:
@@ -157,8 +159,8 @@ class MathCore {
       return;
     }
 
-    // If both subtrees are rational, we can stay in the rational realm and avoid the overhead of approximating to constructive reals
-    if (left.value is RationalResult && right.value is RationalResult) {
+    // If possible, stay in the realm of rational numbers
+    if (RationalMath.CanEvaluateBinaryExpression(binary)) {
       RationalMath.EvaluateBinaryExpression(binary);
       return;
     }
@@ -179,7 +181,7 @@ class MathCore {
         left.value as RationalResult,
         requiredLeftPrecision,
       );
-    else if (right.value is RationalResult)
+    if (right.value is RationalResult)
       approximateRationalToPrecision(
         right.value as RationalResult,
         requiredRightPrecision,
@@ -189,19 +191,23 @@ class MathCore {
     RealMath.EvaluateBinaryExpression(binary, precision);
   }
 
-  /// Helper function to check, whether we can use the cached [result] of a subtree evaluation based on the required [precision]
-  static bool _canUseCached(EvaluationResult? result, int presicion) {
+  /// Checks whether a cached subtree result is sufficiently precise to reuse.
+  ///
+  /// - Errors/indeterminate and exact rational results are always reusable.
+  /// - For real values, we reuse only if the cached precision is at least
+  ///   the requested precision (to avoid losing digits when precision decreases).
+  static bool _canUseCached(EvaluationResult? result, int precision) {
     // If the result is null, it means that the subtree hasn't been evaluated yet, so we can't use the cached result
     if (result == null) return false;
 
     // If the result is an error or indeterminate, we can use the cached result regardless of the required precision
     if (result is ErrorResult || result is IndeterminateResult) return true;
 
-    // If the result is a rational number, we can use the cached result regardless of the required precision
-    if (result is RationalResult) return result.scale >= presicion;
+    // If the result is a rational number, we can always reuse the cached result
+    if (result is RationalResult) return true;
 
     // If the result is a real number, we can only use the cached result if its precision is greater than or equal to the required precision
-    if (result is RealResult) return result.scale >= presicion;
+    if (result is RealResult) return result.precision >= precision;
 
     // This codepath should never be reached but we return false just to be safe
     return false;
