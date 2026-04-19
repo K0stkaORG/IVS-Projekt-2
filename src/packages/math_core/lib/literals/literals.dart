@@ -1,5 +1,5 @@
 import 'package:math_core/bigint_helpers.dart';
-import 'package:math_core/series_cache.dart';
+import 'package:math_core/literals/series_cache.dart';
 import 'package:syntax_tree/evaluation_result.dart';
 import 'package:syntax_tree/expression_types.dart';
 
