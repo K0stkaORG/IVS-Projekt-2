@@ -8,26 +8,33 @@ import 'package:syntax_tree/expression_types.dart';
 import 'package:syntax_tree/syntax_tree.dart';
 import 'package:syntax_tree/evaluation_result.dart';
 
-/// MathCore is a math library that evaluates the value of each node in a given syntax tree.
-/// It uses constructive real arithmetic to guarantee a upper bound on the error of the final result
+/// MathCore evaluates expressions in a syntax tree using constructive real arithmetic (CRA).
 ///
-/// This implementation is heavily inspired by the modified version of the calculator developed by
-/// Hans-J. Boehm at SGI ([https://www.hboehm.info/new_crcalc/CRCalc.html])
+/// CRA treats each computed value as an exact description that can later be approximated
+/// to any requested precision, rather than eagerly rounding at every step. This lets us
+/// propagate tight error bounds across complex trees without accumulating floating noise.
+///
+/// The implementation draws inspiration from Hans-J. Boehm’s CR calculator:
+/// https://www.hboehm.info/new_crcalc/CRCalc.html
 class MathCore {
   MathCore._();
 
-  /// Evaluates the value of the given syntax [tree] to the specified [precision] and also the intermediate results
-  /// of each node to the precision required for the calculation.
+  /// Evaluates the value of the given syntax [tree] to the specified [precision].
   ///
-  /// The result is guaranteed to be within 10^-[precision] of the true value (meaning the first [precision] digits
-  /// after the decimal point are most likely correct (see note))
+  /// Each node stores its own evaluated result. For non-leaf expressions this includes
+  /// approximating children at a *higher* internal precision so the parent can still
+  /// guarantee the requested decimal accuracy. This is the core CRA strategy: compute
+  /// as precisely as needed for the error budget, then round once at the end.
   ///
-  /// Nothing is returned, instead the results/errors are stored in the nodes themselves.
+  /// The final value is guaranteed to be within 10^-[precision] of the true value.
+  /// In most cases that means the first [precision] digits will be correct, but in some cases
+  /// some low-order digits may differ if you later request a higher precision; the
+  /// bound remains correct even when the representation looks counterintuitive.
   ///
-  /// Note: The error bound will be always correct, but in some cases the digits might change during more precise recomputation.
-  /// For example:
-  /// 1.0000 is within 10^-4 of 0.99999, but it is the closest decimal representation of the true value, so the result is
-  /// correct even if counterintuitive.
+  /// To keep decimal output stable, the real-number path applies a half‑ULP
+  /// (unit in the last place) bias at the requested precision. That nudges rounding
+  /// toward decimal truncation so outputs match expected formatting while staying
+  /// within the CRA error bound.
   static void evaluate(SyntaxTree tree, int precision) {
     // If the tree is empty, there's nothing to evaluate
     if (tree.root == null) return;
