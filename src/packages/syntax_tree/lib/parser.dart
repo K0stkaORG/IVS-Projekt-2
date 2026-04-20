@@ -2,7 +2,6 @@ import 'package:syntax_tree/expression.dart';
 import 'package:syntax_tree/expression_types.dart';
 
 class EquationParser {
-  // TODO: opravit ! a ABS,
   final String input;
   int _index = 0;
 
