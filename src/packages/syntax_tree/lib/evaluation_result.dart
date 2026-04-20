@@ -13,8 +13,10 @@ abstract class EvaluationResult {
   /// we can never be sure whether it isn't just an error of approximation.
   bool get isZero => false;
 
-  @override toString => value;
-  Double toDouble () => double.tryParse(value);
+  @override
+  toString() => value;
+
+  double toDouble() => double.tryParse(value) ?? double.nan;
 }
 
 /// Variant of [EvaluationResult] for when the result cannot be calculated in the realm of rational numbers.
