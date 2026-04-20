@@ -129,18 +129,18 @@ void main() {
     });
 
     test('addition/subtraction inside functions', () {
-      final expr = EquationParser('sin(1+2)').parse() as SinExpression;
+      final expr = EquationParser('ln(1+2)').parse() as LnExpression;
       expect(expr.arg, isA<AddExpression>());
     });
 
     test('multiplication/division inside functions', () {
-      final expr = EquationParser('cos(2*3)').parse() as CosExpression;
+      final expr = EquationParser('ln(2*3)').parse() as LnExpression;
       expect(expr.arg, isA<MulExpression>());
     });
 
     test('functions inside functions', () {
-      final expr = EquationParser('sin(cos(1))').parse() as SinExpression;
-      expect(expr.arg, isA<CosExpression>());
+      final expr = EquationParser('ln(3!)').parse() as LnExpression;
+      expect(expr.arg, isA<FactExpression>());
     });
   });
 

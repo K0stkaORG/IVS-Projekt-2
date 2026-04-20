@@ -1,12 +1,17 @@
 import 'package:syntax_tree/expression.dart';
 import 'package:syntax_tree/expression_types.dart';
 
+/// @author Lukas Pollak
+/// This file defines the [EquationParser] class, which is responsible for parsing a mathematical equation from a string input and constructing a syntax tree representation of the equation using various expression types defined in the [expression_types.dart] file. The parser handles operator precedence, function calls, and supports a variety
+
 class EquationParser {
   final String input;
   int _index = 0;
 
   EquationParser(this.input);
 
+  /// Parses the input string and constructs a syntax tree representation of the equation.
+  /// Return: The root [Expression] of the constructed syntax tree.
   Expression parse() {
     final expr = _parseAddition();
     _skipWhitespace();
@@ -177,29 +182,29 @@ class EquationParser {
   }
 
   String? _tryReadFunctionName() {
-    if (_matchWord('arcsin')) return 'arcsin';
-    if (_matchWord('arccos')) return 'arccos';
-    if (_matchWord('arctan')) return 'arctan';
-    if (_matchWord('sin')) return 'sin';
-    if (_matchWord('cos')) return 'cos';
-    if (_matchWord('tan')) return 'tan';
     if (_matchWord('ln')) return 'ln';
     if (_matchWord('nrt')) return 'nrt';
     if (_matchWord('log')) return 'log';
     if (_matchWord('abs')) return 'abs';
 
+    // if (_matchWord('sin')) return 'sin';
+    // if (_matchWord('cos')) return 'cos';
+    // if (_matchWord('tan')) return 'tan';
+    // if (_matchWord('arcsin')) return 'arcsin';
+    // if (_matchWord('arccos')) return 'arccos';
+    // if (_matchWord('arctan')) return 'arctan';
+
     return null;
   }
 
   UnaryExpression? _makeUnaryFunction(String functionName) {
-    if (functionName == 'arcsin') return ASinExpression();
-    if (functionName == 'arccos') return ACosExpression();
-    if (functionName == 'arctan') return ATanExpression();
-    if (functionName == 'sin') return SinExpression();
-    if (functionName == 'cos') return CosExpression();
-    if (functionName == 'tan') return TanExpression();
     if (functionName == 'ln') return LnExpression();
-    if (functionName == 'abs') return AbsExpression();
+    // if (functionName == 'arcsin') return ASinExpression();
+    // if (functionName == 'arccos') return ACosExpression();
+    // if (functionName == 'arctan') return ATanExpression();
+    // if (functionName == 'sin') return SinExpression();
+    // if (functionName == 'cos') return CosExpression();
+    // if (functionName == 'tan') return TanExpression();
 
     return null;
   }
