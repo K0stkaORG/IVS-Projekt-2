@@ -36,6 +36,8 @@ dependencies:
     cupertino_icons: ^1.0.9
     math_core:
         path: packages/math_core
+    syntax_tree:
+        path: packages/syntax_tree
     exui: ^1.0.11
     math_keyboard:
         git:
@@ -43,6 +45,7 @@ dependencies:
             ref: f98d703038ab9f346addb936b62c699832e4ace5
             path: math_keyboard
         #path: ../../math_keyboard/math_keyboard
+    shared_preferences: ^2.5.5
 
 dev_dependencies:
     flutter_test:

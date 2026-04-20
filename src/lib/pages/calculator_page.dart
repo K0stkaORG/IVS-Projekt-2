@@ -223,7 +223,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     }
 
     try {
-      final parsedExpression = TeXParser(tex).parse();
+      final parsedExpression = CustomCustomTeXParser(tex).parse();
       final double value = parsedExpression.evaluate(
         EvaluationType.REAL,
         ContextModel(),
