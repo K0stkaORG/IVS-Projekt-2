@@ -176,10 +176,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
       r'\tan^{-1}',
     ].contains(text)) {
       _expressionController.addFunction(text, [TeXArg.parentheses]);
-    } else if (text == 'abs()') {
-      _expressionController.addLeaf(r'\left|');
-      _expressionController.addLeaf(r'\right|');
-      _expressionController.goBack();
     } else {
       _expressionController.addLeaf(text);
     }
