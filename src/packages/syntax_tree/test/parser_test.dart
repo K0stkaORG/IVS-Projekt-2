@@ -97,6 +97,53 @@ void main() {
     });
   });
 
+  group('Complex equations', () {
+    test('multiple additions', () {
+      final expr = EquationParser('1+2+3').parse() as AddExpression;
+      expect(expr.leftArg, isA<AddExpression>());
+      expect(expr.rightArg, isA<LiteralExpression>());
+    });
+
+    test('additions mixed with subtractions', () {
+      final expr = EquationParser('1+2-3').parse() as SubExpression;
+      expect(expr.leftArg, isA<AddExpression>());
+      expect(expr.rightArg, isA<LiteralExpression>());
+    });
+
+    test('multiple multiplications', () {
+      final expr = EquationParser('2*3*4').parse() as MulExpression;
+      expect(expr.leftArg, isA<MulExpression>());
+      expect(expr.rightArg, isA<LiteralExpression>());
+    });
+
+    test('multiple divisions', () {
+      final expr = EquationParser('4/2/2').parse() as DivExpression;
+      expect(expr.leftArg, isA<DivExpression>());
+      expect(expr.rightArg, isA<LiteralExpression>());
+    });
+
+    test('mixed multiplications and divisions', () {
+      final expr = EquationParser('2*4/2').parse() as DivExpression;
+      expect(expr.leftArg, isA<MulExpression>());
+      expect(expr.rightArg, isA<LiteralExpression>());
+    });
+
+    test('addition/subtraction inside functions', () {
+      final expr = EquationParser('sin(1+2)').parse() as SinExpression;
+      expect(expr.arg, isA<AddExpression>());
+    });
+
+    test('multiplication/division inside functions', () {
+      final expr = EquationParser('cos(2*3)').parse() as CosExpression;
+      expect(expr.arg, isA<MulExpression>());
+    });
+
+    test('functions inside functions', () {
+      final expr = EquationParser('sin(cos(1))').parse() as SinExpression;
+      expect(expr.arg, isA<CosExpression>());
+    });
+  });
+
   group('Error handling', () {
     test('FormatException on unexpected token', () {
       final parser = EquationParser('1+2 xyz');
