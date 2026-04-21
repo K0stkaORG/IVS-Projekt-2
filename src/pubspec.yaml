@@ -44,7 +44,7 @@ dependencies:
             url: https://github.com/lpollak06/math_keyboard.git
             ref: f98d703038ab9f346addb936b62c699832e4ace5
             path: math_keyboard
-        #path: ../../math_keyboard/math_keyboard
+        # path: ../../math_keyboard/math_keyboard
     math_expressions: ^2.7.0
     shared_preferences: ^2.5.5
 

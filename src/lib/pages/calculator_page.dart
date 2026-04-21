@@ -64,13 +64,25 @@ class _CalculatorPageState extends State<CalculatorPage> {
   static const List<List<FunctionButtonData>> _functionRows = [
     [
       FunctionButtonData(label: '|x|', insertion: 'abs()'),
-      FunctionButtonData(label: 'π', insertion: r'\pi'),
-      FunctionButtonData(label: 'e', insertion: r'\e'),
+      FunctionButtonData(
+        label: 'π',
+        insertion:
+            '{'
+            r'\pi'
+            '}',
+      ),
+      FunctionButtonData(
+        label: 'e',
+        insertion:
+            '{'
+            'e'
+            '}',
+      ),
       FunctionButtonData(label: 'log', insertion: r'\log_'),
       FunctionButtonData(label: 'ln', insertion: r'\ln'),
     ],
     [
-      FunctionButtonData(label: 'mod', insertion: r'\mod'),
+      FunctionButtonData(label: 'nrt', insertion: r'\nrt_'),
       FunctionButtonData(label: '!', insertion: '!'),
       FunctionButtonData(label: '√', insertion: r'\sqrt{'),
       FunctionButtonData(label: 'x²', insertion: '^2'),
@@ -100,7 +112,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     [
       FunctionButtonData(label: '0', insertion: '0', isNumber: true),
       FunctionButtonData(label: '.', insertion: '.', isNumber: true),
-      FunctionButtonData(label: '%', insertion: '%'),
+      FunctionButtonData(label: '%', insertion: r'\%'),
       FunctionButtonData(label: '←', insertion: '__LEFT__'),
       FunctionButtonData(label: '→', insertion: '__RIGHT__'),
     ],
@@ -160,6 +172,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
       _expressionController.goNext();
     } else if (text == r'\sqrt{') {
       _expressionController.addFunction(r'\sqrt', [TeXArg.braces]);
+    } else if (text == r'\nrt_') {
+      _expressionController.addFunction(r'\sqrt', [
+        TeXArg.brackets,
+        TeXArg.braces,
+      ]);
     } else if (text == '^') {
       _expressionController.addFunction('^', [TeXArg.braces]);
     } else if (text == r'\log_') {
