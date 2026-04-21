@@ -16,7 +16,9 @@ abstract class EvaluationResult {
   @override
   toString() => value;
 
-  double toDouble() => double.tryParse(value) ?? double.nan;
+  double toDouble() {
+    return double.tryParse(value) ?? double.nan;
+  }
 }
 
 /// Variant of [EvaluationResult] for when the result cannot be calculated in the realm of rational numbers.

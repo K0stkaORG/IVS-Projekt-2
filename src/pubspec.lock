@@ -419,7 +419,7 @@ packages:
     source: hosted
     version: "1.4.1"
   syntax_tree:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "packages/syntax_tree"
       relative: true

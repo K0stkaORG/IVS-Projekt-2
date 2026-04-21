@@ -200,6 +200,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
+    debugPrint('Calculating expression: $tex');
     if (tex.trim().isEmpty) {
       setState(() {
         _expressionErrorText = 'Enter an expression.';
@@ -207,11 +208,13 @@ class _CalculatorPageState extends State<CalculatorPage> {
       return;
     }
 
+    final parsedExpression = CustomTeXParser(tex).parse();
     try {
-      final parsedExpression = CustomTeXParser(tex).parse();
+      debugPrint('Parsed expression: $parsedExpression');
 
       tree.clear();
       tree.parseEquation(parsedExpression.toString());
+      tree.printTree();
 
       MathCore.evaluate(tree, 10);
 
@@ -230,6 +233,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       });
       _saveState();
     } catch (_) {
+      debugPrint('Error evaluating expression: $parsedExpression');
       setState(() {
         _resultText = 'Error';
         _expressionErrorText = 'Invalid expression. Please check syntax.';

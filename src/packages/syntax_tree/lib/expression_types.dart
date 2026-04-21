@@ -50,6 +50,11 @@ class LogExpression extends BinaryExpression {
   LogExpression({super.value, super.leftArg, super.rightArg});
 }
 
+/// Represents a square root operation in the syntax tree, extending the [UnaryExpression] class. It takes one argument, [arg], which represents the value under the square root.
+class SqrtExpression extends UnaryExpression {
+  SqrtExpression({super.value, super.arg});
+}
+
 /// Represents a natural logarithm operation in the syntax tree, extending the [UnaryExpression] class. It takes one argument, [arg], which represents the value for the natural logarithm operation.
 class LnExpression extends UnaryExpression {
   LnExpression({super.value, super.arg});
