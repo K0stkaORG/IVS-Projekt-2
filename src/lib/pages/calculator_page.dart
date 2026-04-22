@@ -267,19 +267,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
     _expressionFocusNode.requestFocus();
   }
 
-  String _formatResult(double value) {
-    if (value.isNaN || value.isInfinite) {
-      return value.toString();
-    }
-
-    final String fixed = value.toStringAsFixed(10);
-    return fixed.contains('.')
-        ? fixed
-              .replaceFirst(RegExp(r'0+$'), '')
-              .replaceFirst(RegExp(r'\.$'), '')
-        : fixed;
-  }
-
   bool _appendHistoryEntry(String expression, String result) {
     if (_historyItems.isNotEmpty &&
         _historyItems.first.expression == expression &&
