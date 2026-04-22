@@ -71,13 +71,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
             r'\pi'
             '}',
       ),
-      FunctionButtonData(
-        label: 'e',
-        insertion:
-            '{'
-            'e'
-            '}',
-      ),
+      FunctionButtonData(label: 'e', insertion: '{e}'),
       FunctionButtonData(label: 'log', insertion: r'\log_'),
       FunctionButtonData(label: 'ln', insertion: r'\ln'),
     ],
@@ -85,7 +79,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       FunctionButtonData(label: 'nrt', insertion: r'\nrt_'),
       FunctionButtonData(label: '!', insertion: '!'),
       FunctionButtonData(label: '√', insertion: r'\sqrt{'),
-      FunctionButtonData(label: 'x²', insertion: '^2'),
+      FunctionButtonData(label: 'x²', insertion: '^{2}'),
       FunctionButtonData(label: 'xʸ', insertion: '^'),
     ],
     [
@@ -133,24 +127,14 @@ class _CalculatorPageState extends State<CalculatorPage> {
         if (!mounted) {
           return;
         }
-        try {
-          final parsedExpression = CustomTeXParser(tex).parse();
-          final double value = parsedExpression.evaluate(
-            EvaluationType.REAL,
-            ContextModel(),
-          );
-          final String previewText = tex.trim().isEmpty
-              ? ''
-              : _formatResult(value);
-          if (_expressionErrorText != null || _resultText != previewText) {
-            setState(() {
-              _expressionErrorText = null;
-              _resultText = previewText;
-            });
-            _saveResult();
-          }
-        } catch (_) {
-          // Keep the last valid result while typing invalid intermediate syntax.
+        if (tex.trim().isEmpty) {
+          setState(() {
+            _expressionErrorText = null;
+            _resultText = '';
+          });
+          _saveResult();
+        } else {
+          _calculateExpression();
         }
       });
     });
@@ -225,8 +209,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
       return;
     }
 
-    final parsedExpression = CustomTeXParser(tex).parse();
     try {
+      final parsedExpression = CustomTeXParser(tex).parse();
       debugPrint('Parsed expression: $parsedExpression');
 
       tree.clear();
@@ -240,7 +224,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       if (value == null) {
         throw FormatException('Evaluation did not produce a result.');
       } else {
-        formattedResult = _formatResult(value.toDouble());
+        formattedResult = value.toString();
       }
 
       setState(() {
@@ -249,8 +233,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
         _appendHistoryEntry(tex, formattedResult);
       });
       _saveState();
-    } catch (_) {
-      debugPrint('Error evaluating expression: $parsedExpression');
+    } catch (e) {
+      debugPrint('Error evaluating expression: $e');
       setState(() {
         _resultText = 'Error';
         _expressionErrorText = 'Invalid expression. Please check syntax.';
