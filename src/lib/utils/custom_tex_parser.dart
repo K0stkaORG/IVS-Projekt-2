@@ -2,7 +2,14 @@ import 'package:math_expressions/math_expressions.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 
 String replace(String input) {
-  return input.replaceAll(r'\pi', r'{\pi}').replaceAll(r'\e', r'{e}');
+  return input
+      .replaceAll(
+        r'{\pi}',
+        '('
+            r'{\pi}'
+            ')',
+      )
+      .replaceAll('{e}', '({e})');
 }
 
 class CustomTeXParser extends TeXParser {
