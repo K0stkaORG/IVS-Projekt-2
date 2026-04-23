@@ -224,7 +224,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
         return;
       }
     } else {
-      _currentPrecision += 5;
+      _currentPrecision += 10;
     }
 
     try {

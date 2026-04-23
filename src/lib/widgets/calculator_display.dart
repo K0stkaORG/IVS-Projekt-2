@@ -37,6 +37,9 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
 
   bool _showLeftOverflowIndicator = false;
   double _resultScrollDragRemainder = 0;
+  bool _preserveResultScrollOnUpdate = false;
+  double? _pendingResultOffset;
+  bool _isPrefetchingPrecision = false;
 
   @override
   void initState() {
@@ -55,10 +58,29 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.resultText != widget.resultText) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
+        if (!mounted || !_resultScrollController.hasClients) {
           return;
         }
-        _jumpResultToTrailingEdge();
+
+        if (_preserveResultScrollOnUpdate) {
+          final double step = _resultCharacterStep(context);
+          final int addedCharacters =
+              widget.resultText.length - oldWidget.resultText.length;
+          final double compensationOffset =
+              math.max(0, addedCharacters - 1) * step;
+          final double targetOffset =
+              ((_pendingResultOffset ?? 0) + compensationOffset).clamp(
+                0.0,
+                _resultScrollController.position.maxScrollExtent,
+              );
+          _resultScrollController.jumpTo(targetOffset);
+          _preserveResultScrollOnUpdate = false;
+          _pendingResultOffset = null;
+          _isPrefetchingPrecision = false;
+        } else {
+          _jumpResultToTrailingEdge();
+        }
+
         _handleResultScroll();
       });
     }
@@ -126,8 +148,26 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     }
   }
 
-  void _scrollResultByStep(BuildContext context, int direction) {
+  void _scrollResultOrIncreasePrecision(BuildContext context, int direction) {
+    if (!_resultScrollController.hasClients || direction == 0) {
+      return;
+    }
+
     final double step = _resultCharacterStep(context);
+    final double currentOffset = _resultScrollController.offset;
+    const int precisionPrefetchDigits = 5;
+    final double prefetchThreshold = step * precisionPrefetchDigits;
+
+    if (direction < 0 &&
+        currentOffset <= prefetchThreshold &&
+        !_isPrefetchingPrecision) {
+      _preserveResultScrollOnUpdate = true;
+      _pendingResultOffset =
+          currentOffset + (step * (precisionPrefetchDigits - 1));
+      _isPrefetchingPrecision = true;
+      widget.onIncreasePrecisionRequested?.call();
+    }
+
     _scrollResultBy(step * direction);
   }
 
@@ -147,7 +187,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
       return;
     }
 
-    _scrollResultByStep(context, delta.isNegative ? -1 : 1);
+    _scrollResultOrIncreasePrecision(context, delta.isNegative ? -1 : 1);
   }
 
   @override
@@ -309,7 +349,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                         final double step = _resultCharacterStep(context);
                         _resultScrollDragRemainder -= details.delta.dy;
                         while (_resultScrollDragRemainder.abs() >= step) {
-                          _scrollResultByStep(
+                          _scrollResultOrIncreasePrecision(
                             context,
                             _resultScrollDragRemainder.isNegative ? -1 : 1,
                           );
@@ -323,7 +363,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                         final double step = _resultCharacterStep(context);
                         _resultScrollDragRemainder += details.delta.dx;
                         while (_resultScrollDragRemainder.abs() >= step) {
-                          _scrollResultByStep(
+                          _scrollResultOrIncreasePrecision(
                             context,
                             _resultScrollDragRemainder.isNegative ? -1 : 1,
                           );
