@@ -1,5 +1,6 @@
 import 'package:math_core/error_budgeting.dart';
 import 'package:math_core/literals/literals.dart';
+import 'package:math_core/math_core_config.dart';
 import 'package:math_core/rational_math/rational_approximation.dart';
 import 'package:math_core/rational_math/rational_math.dart';
 import 'package:math_core/real_math/real_math.dart';
