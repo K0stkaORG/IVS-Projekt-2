@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,6 +15,7 @@ class CalculatorDisplay extends StatefulWidget {
     required this.onSubmitRequested,
     required this.resultText,
     this.onIncreasePrecisionRequested,
+    this.onToggleFractionRequested,
     this.errorText,
     this.helperText,
   });
@@ -22,6 +24,7 @@ class CalculatorDisplay extends StatefulWidget {
   final FocusNode focusNode;
   final VoidCallback onSubmitRequested;
   final VoidCallback? onIncreasePrecisionRequested;
+  final VoidCallback? onToggleFractionRequested;
   final String resultText;
   final String? errorText;
   final String? helperText;
@@ -218,7 +221,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: Focus(
@@ -239,32 +242,25 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                               controller: _scrollController,
                               child: SingleChildScrollView(
                                 controller: _scrollController,
-                                child: ConstrainedBox(
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
                                   constraints: BoxConstraints(
                                     minHeight: constraints.maxHeight,
                                   ),
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 48,
-                                      ),
-                                      child: MathField(
-                                        controller: widget.controller,
-                                        focusNode: widget.focusNode,
-                                        opensKeyboard: false,
-                                        onSubmitted: (_) =>
-                                            widget.onSubmitRequested(),
-                                        decoration: InputDecoration(
-                                          border: InputBorder.none,
-                                          isCollapsed: true,
-                                          errorText: widget.errorText,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                vertical: 8.0,
-                                              ),
-                                        ),
-                                      ),
+                                  child: MathField(
+                                    controller: widget.controller,
+                                    focusNode: widget.focusNode,
+                                    opensKeyboard: false,
+                                    onSubmitted: (_) =>
+                                        widget.onSubmitRequested(),
+                                    decoration: InputDecoration(
+                                      border: InputBorder.none,
+                                      isCollapsed: true,
+                                      errorText: widget.errorText,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            vertical: 8.0,
+                                          ),
                                     ),
                                   ),
                                 ),
@@ -311,6 +307,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
               child: Row(
                 children: [
                   IconButton.filledTonal(
+                    iconSize: 32,
                     onPressed: () {
                       if (widget.resultText.isNotEmpty) {
                         Clipboard.setData(
@@ -326,14 +323,30 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                     icon: const Icon(Icons.copy),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton.tonal(
+                  IconButton.filledTonal(
                     onPressed: widget.onIncreasePrecisionRequested,
-                    child: const Text('+.000...'),
+                    icon: SvgPicture.asset(
+                      'assets/icons/AddPrecisionIcon.svg',
+                      width: 32,
+                      height: 32,
+                      colorFilter: ColorFilter.mode(
+                        Theme.of(context).colorScheme.onSecondaryContainer,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton.tonal(
-                    onPressed: () {},
-                    child: const Text('½ ↔ 0.5'),
+                  IconButton.filledTonal(
+                    onPressed: widget.onToggleFractionRequested,
+                    icon: SvgPicture.asset(
+                      'assets/icons/SwitchIcon.svg',
+                      width: 32,
+                      height: 32,
+                      colorFilter: ColorFilter.mode(
+                        Theme.of(context).colorScheme.onSecondaryContainer,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

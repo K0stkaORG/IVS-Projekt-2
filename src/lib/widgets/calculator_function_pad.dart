@@ -68,14 +68,27 @@ class CalculatorFunctionPad extends StatelessWidget {
                         TextButton(
                           onPressed: onClearPressed,
                           style: TextButton.styleFrom(
-                            backgroundColor: numberAccent,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryContainer,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSecondaryContainer,
                           ),
-                          child: const Text('Clear'),
+                          child: const Text(
+                            'Clear',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ),
                         TextButton(
                           onPressed: onDeletePressed,
                           style: TextButton.styleFrom(
-                            backgroundColor: numberAccent,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryContainer,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSecondaryContainer,
                           ),
                           child: const Icon(Icons.backspace_outlined),
                         ),
@@ -94,6 +107,7 @@ class CalculatorFunctionPad extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: row
                                 .map(
                                   (button) => Expanded(

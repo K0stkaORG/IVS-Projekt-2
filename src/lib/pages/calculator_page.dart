@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:syntax_tree/evaluation_result.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:math_core/math_core.dart';
@@ -191,9 +193,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
 
   final SyntaxTree tree = SyntaxTree();
   int _currentPrecision = 10;
+  bool _showAsDecimal = false;
 
   /// Evaluates the expression and stores it as a history item.
-  void _calculateExpression({bool reuseTree = false}) {
+  void _calculateExpression({bool reuseTree = false, bool isToggle = false}) {
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
@@ -223,7 +226,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
         _saveResult();
         return;
       }
-    } else {
+    } else if (!isToggle) {
       _currentPrecision += 10;
     }
 
@@ -231,9 +234,16 @@ class _CalculatorPageState extends State<CalculatorPage> {
       MathCore.evaluate(tree, _currentPrecision);
 
       final value = tree.root?.value;
+
+      if (!reuseTree) {
+        _showAsDecimal = false;
+      }
+
       final String formattedResult;
       if (value == null) {
         throw FormatException('Evaluation did not produce a result.');
+      } else if (value is RationalResult && _showAsDecimal) {
+        formattedResult = value.decimalValue;
       } else {
         formattedResult = value.toString();
       }
@@ -435,8 +445,25 @@ class _CalculatorPageState extends State<CalculatorPage> {
                           onSubmitRequested: _calculateExpression,
                           errorText: _expressionErrorText,
                           resultText: _resultText,
-                          onIncreasePrecisionRequested: () =>
-                              _calculateExpression(reuseTree: true),
+                          onIncreasePrecisionRequested:
+                              (tree.root?.value is RationalResult &&
+                                  !_showAsDecimal)
+                              ? null
+                              : () => _calculateExpression(reuseTree: true),
+                          onToggleFractionRequested:
+                              (tree.root?.value is RationalResult)
+                              ? () {
+                                  setState(() {
+                                    _showAsDecimal = !_showAsDecimal;
+                                  });
+                                  if (tree.root != null) {
+                                    _calculateExpression(
+                                      reuseTree: true,
+                                      isToggle: true,
+                                    );
+                                  }
+                                }
+                              : null,
                         ),
                       ),
                       const SizedBox(height: 10),
