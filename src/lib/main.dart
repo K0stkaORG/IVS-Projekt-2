@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'pages/calculator_page.dart';
 
@@ -21,15 +22,13 @@ class MainApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        textTheme: GoogleFonts.nunitoTextTheme(),
+        primaryTextTheme: GoogleFonts.nunitoTextTheme(),
         filledButtonTheme: const FilledButtonThemeData(
-          style: ButtonStyle(
-            alignment: Alignment.center,
-          ),
+          style: ButtonStyle(alignment: Alignment.center),
         ),
         outlinedButtonTheme: const OutlinedButtonThemeData(
-          style: ButtonStyle(
-            alignment: Alignment.center,
-          ),
+          style: ButtonStyle(alignment: Alignment.center),
         ),
       ),
       home: const CalculatorPage(title: appTitle),
