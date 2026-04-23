@@ -1,7 +1,6 @@
 import 'package:test/test.dart';
 import 'package:math_core/math_core.dart';
 import 'package:syntax_tree/syntax_tree.dart';
-import 'package:syntax_tree/expression_types.dart';
 import 'package:syntax_tree/evaluation_result.dart';
 
 import 'helpers.dart';
