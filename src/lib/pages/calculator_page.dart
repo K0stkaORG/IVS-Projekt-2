@@ -14,10 +14,9 @@ import '../utils/custom_tex_parser.dart';
 import '../models/function_button_data.dart';
 import '../models/history_entry.dart';
 import '../widgets/calculator_app_bar.dart';
-import '../widgets/calculator_expression_field.dart';
+import '../widgets/calculator_display.dart';
 import '../widgets/calculator_function_pad.dart';
 import '../widgets/calculator_history_panel.dart';
-import '../widgets/calculator_result_bar.dart';
 
 /// Main calculator screen containing the expression field, result bar,
 /// history panel, function pad, and app menu.
@@ -68,13 +67,13 @@ class _CalculatorPageState extends State<CalculatorPage> {
             '}',
       ),
       FunctionButtonData(label: 'e', insertion: '{e}'),
-      FunctionButtonData(label: 'log', insertion: r'\log_'),
-      FunctionButtonData(label: 'ln', insertion: r'\ln'),
+      FunctionButtonData(label: 'logᵧ(x)', insertion: r'\log_'),
+      FunctionButtonData(label: 'ln(x)', insertion: r'\ln'),
     ],
     [
       FunctionButtonData(label: 'x²', insertion: '^{2}'),
       FunctionButtonData(label: 'xʸ', insertion: '^'),
-      FunctionButtonData(label: 'x×10ʸ', insertion: r'\cdot 10^'),
+      FunctionButtonData(label: '×10ˣ', insertion: r'\cdot 10^'),
       FunctionButtonData(label: '√x', insertion: r'\sqrt{'),
       FunctionButtonData(label: 'ʸ√x', insertion: r'\nrt_'),
     ],
@@ -191,29 +190,45 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 
   final SyntaxTree tree = SyntaxTree();
+  int _currentPrecision = 10;
 
   /// Evaluates the expression and stores it as a history item.
-  void _calculateExpression() {
+  void _calculateExpression({bool reuseTree = false}) {
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
-    debugPrint('Calculating expression: $tex');
-    if (tex.trim().isEmpty) {
-      setState(() {
-        _expressionErrorText = 'Enter an expression.';
-      });
-      return;
+
+    if (!reuseTree) {
+      debugPrint('Calculating expression: $tex');
+      if (tex.trim().isEmpty) {
+        setState(() {
+          _expressionErrorText = 'Enter an expression.';
+        });
+        return;
+      }
+
+      try {
+        final parsedExpression = CustomTeXParser(tex).parse();
+        debugPrint('Parsed expression: $parsedExpression');
+
+        tree.clear();
+        tree.parseEquation(parsedExpression.toString());
+        tree.printTree();
+      } catch (e) {
+        debugPrint('Error parsing expression: $e');
+        setState(() {
+          _resultText = 'Error';
+          _expressionErrorText = 'Invalid expression. Please check syntax.';
+        });
+        _saveResult();
+        return;
+      }
+    } else {
+      _currentPrecision += 5;
     }
 
     try {
-      final parsedExpression = CustomTeXParser(tex).parse();
-      debugPrint('Parsed expression: $parsedExpression');
-
-      tree.clear();
-      tree.parseEquation(parsedExpression.toString());
-      tree.printTree();
-
-      MathCore.evaluate(tree, 10);
+      MathCore.evaluate(tree, _currentPrecision);
 
       final value = tree.root?.value;
       final String formattedResult;
@@ -226,14 +241,17 @@ class _CalculatorPageState extends State<CalculatorPage> {
       setState(() {
         _resultText = formattedResult;
         _expressionErrorText = null;
-        _appendHistoryEntry(tex, formattedResult);
+        if (!reuseTree) {
+          _currentPrecision = 10;
+          _appendHistoryEntry(tex, formattedResult);
+        }
       });
       _saveState();
     } catch (e) {
       debugPrint('Error evaluating expression: $e');
       setState(() {
         _resultText = 'Error';
-        _expressionErrorText = 'Invalid expression. Please check syntax.';
+        _expressionErrorText = 'Evaluation error.';
       });
       _saveResult();
     }
@@ -410,20 +428,15 @@ class _CalculatorPageState extends State<CalculatorPage> {
                   child: Column(
                     children: [
                       SizedBox(
-                        height: expressionHeight,
-                        child: CalculatorExpressionField(
+                        height: expressionHeight + resultHeight + 10,
+                        child: CalculatorDisplay(
                           controller: _expressionController,
                           focusNode: _expressionFocusNode,
                           onSubmitRequested: _calculateExpression,
                           errorText: _expressionErrorText,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: resultHeight,
-                        child: CalculatorResultBar(
                           resultText: _resultText,
-                          onCalculatePressed: _calculateExpression,
+                          onIncreasePrecisionRequested: () =>
+                              _calculateExpression(reuseTree: true),
                         ),
                       ),
                       const SizedBox(height: 10),
