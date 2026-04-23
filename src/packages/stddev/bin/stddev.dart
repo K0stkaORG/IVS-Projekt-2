@@ -141,29 +141,34 @@ Expression buildStddevExpression(List<Expression> numbers) {
   return root;
 }
 
-/// Helper function to build an expression tree that calculates the sum of a list of [numbers]
-/// It is balanced to minimize the depth of the tree (and thus improve performance of evaluation - in certain cases)
-/// Each leaf is transformed using the provided [callback]
 Expression buildBalancedAdditionExpression(
   List<Expression> numbers,
-  Expression Function(Expression) callback,
-) {
-  if (numbers.isEmpty)
+  Expression Function(Expression) callback, [
+  int start = 0,
+  int? end,
+]) {
+  end ??= numbers.length;
+
+  if (start == end)
     return LiteralExpression(
       equationForm: "",
       value: RationalResult(numerator: BigInt.zero, denominator: BigInt.one),
     );
 
-  if (numbers.length == 1) return callback(numbers[0]);
+  if (end - start == 1) return callback(numbers[start]);
 
-  int mid = numbers.length ~/ 2;
+  int mid = start + (end - start) ~/ 2;
   Expression leftSum = buildBalancedAdditionExpression(
-    numbers.sublist(0, mid),
+    numbers,
     callback,
+    start,
+    mid,
   );
   Expression rightSum = buildBalancedAdditionExpression(
-    numbers.sublist(mid),
+    numbers,
     callback,
+    mid,
+    end,
   );
 
   return AddExpression(leftArg: leftSum, rightArg: rightSum);
