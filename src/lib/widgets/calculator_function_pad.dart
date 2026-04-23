@@ -12,12 +12,16 @@ class CalculatorFunctionPad extends StatelessWidget {
   /// Creates the function pad widget.
   const CalculatorFunctionPad({
     super.key,
+    this.headerAction,
     required this.functionRows,
     required this.onDeletePressed,
     required this.onClearPressed,
     required this.onFractionPressed,
     required this.onFunctionPressed,
   });
+
+  /// Optional action widget shown in the header (e.g., segmented control for compact view).
+  final Widget? headerAction;
 
   /// Button rows displayed in the scientific function grid.
   final List<List<FunctionButtonData>> functionRows;
@@ -36,8 +40,12 @@ class CalculatorFunctionPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color numberAccent =
-        Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.45);
+    final Color numberAccent = Theme.of(
+      context,
+    ).colorScheme.primary.withValues(alpha: 0.15);
+    final Color functionAccent = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
 
     return Padding(
       padding: const EdgeInsets.all(12.0),
@@ -46,27 +54,34 @@ class CalculatorFunctionPad extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12.0),
           child: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            Row(
               children: [
-                Text(
-                  'Scientific functions',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                IconButton.filledTonal(
-                  onPressed: onDeletePressed,
-                  icon: const Icon(Icons.backspace_outlined),
-                  tooltip: 'Delete',
-                ),
-                FilledButton.tonal(
-                  onPressed: onClearPressed,
-                  child: const Text('Clear'),
-                ),
-                FilledButton.tonal(
-                  onPressed: onFractionPressed,
-                  child: const Text('a/b'),
+                ?headerAction,
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: onClearPressed,
+                          style: TextButton.styleFrom(
+                            backgroundColor: numberAccent,
+                          ),
+                          child: const Text('Clear'),
+                        ),
+                        TextButton(
+                          onPressed: onDeletePressed,
+                          style: TextButton.styleFrom(
+                            backgroundColor: numberAccent,
+                          ),
+                          child: const Icon(Icons.backspace_outlined),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -86,13 +101,13 @@ class CalculatorFunctionPad extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 4.0,
                                       ),
-                                      child: OutlinedButton(
+                                      child: TextButton(
                                         onPressed: () =>
                                             onFunctionPressed(button.insertion),
-                                        style: OutlinedButton.styleFrom(
+                                        style: TextButton.styleFrom(
                                           backgroundColor: button.isNumber
                                               ? numberAccent
-                                              : null,
+                                              : functionAccent,
                                           alignment: Alignment.center,
                                           minimumSize: const Size.fromHeight(
                                             48,

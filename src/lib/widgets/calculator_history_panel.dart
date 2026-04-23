@@ -7,11 +7,15 @@ class CalculatorHistoryPanel extends StatelessWidget {
   /// Creates the history panel.
   const CalculatorHistoryPanel({
     super.key,
+    this.headerAction,
     required this.historyItems,
     required this.onClearHistory,
     required this.onReuseEntry,
     required this.onDeleteEntry,
   });
+
+  /// Optional action widget shown in the header.
+  final Widget? headerAction;
 
   /// Entries displayed in the history list.
   final List<HistoryEntry> historyItems;
@@ -38,16 +42,19 @@ class CalculatorHistoryPanel extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'History',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  IconButton.filledTonal(
+                  ?headerAction,
+                  if (headerAction == null)
+                    Expanded(
+                      child: Text(
+                        'History',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  FilledButton.tonal(
                     onPressed: onClearHistory,
-                    icon: const Icon(Icons.delete_sweep_outlined),
-                    tooltip: 'Clear history',
+                    child: const Icon(Icons.delete_sweep_outlined),
                   ),
                 ],
               ),

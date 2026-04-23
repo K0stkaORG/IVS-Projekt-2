@@ -55,17 +55,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
   String? _expressionErrorText;
   Timer? _previewDebounceTimer;
 
-  final List<HistoryEntry> _historyItems = [
-    HistoryEntry(expression: 'sin(pi / 2)', result: '1'),
-    HistoryEntry(expression: 'sqrt(2)', result: '1.41421356'),
-    HistoryEntry(expression: '5!', result: '120'),
-    HistoryEntry(expression: 'log(100)', result: '2'),
-    HistoryEntry(expression: '3^4 + 1', result: '82'),
-  ];
+  final List<HistoryEntry> _historyItems = [];
 
   static const List<List<FunctionButtonData>> _functionRows = [
     [
-      FunctionButtonData(label: '|x|', insertion: 'abs()'),
+      FunctionButtonData(label: '!', insertion: '!'),
       FunctionButtonData(
         label: 'π',
         insertion:
@@ -78,11 +72,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
       FunctionButtonData(label: 'ln', insertion: r'\ln'),
     ],
     [
-      FunctionButtonData(label: 'nrt', insertion: r'\nrt_'),
-      FunctionButtonData(label: '!', insertion: '!'),
-      FunctionButtonData(label: '√', insertion: r'\sqrt{'),
       FunctionButtonData(label: 'x²', insertion: '^{2}'),
       FunctionButtonData(label: 'xʸ', insertion: '^'),
+      FunctionButtonData(label: 'x×10ʸ', insertion: r'\cdot 10^'),
+      FunctionButtonData(label: '√x', insertion: r'\sqrt{'),
+      FunctionButtonData(label: 'ʸ√x', insertion: r'\nrt_'),
     ],
     [
       FunctionButtonData(label: '7', insertion: '7', isNumber: true),
@@ -467,59 +461,136 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 
   Widget _buildCompactContent() {
-    return Column(
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: SegmentedButton<_CompactPanelView>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment<_CompactPanelView>(
-                value: _CompactPanelView.keypad,
-                label: Text('Keypad'),
-                icon: Icon(Icons.dialpad_outlined),
+    final isKeypad = _compactPanelView == _CompactPanelView.keypad;
+    final theme = Theme.of(context);
+
+    final segmentButton = Container(
+      height: 40,
+      width: 220,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOutCubic,
+            alignment: isKeypad ? Alignment.centerLeft : Alignment.centerRight,
+            child: Container(
+              width: 110,
+              height: 40,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                borderRadius: BorderRadius.circular(20),
               ),
-              ButtonSegment<_CompactPanelView>(
-                value: _CompactPanelView.history,
-                label: Text('History'),
-                icon: Icon(Icons.history),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: _buildToggleTab(
+                  title: 'Keypad',
+                  icon: Icons.dialpad_outlined,
+                  value: _CompactPanelView.keypad,
+                ),
+              ),
+              Expanded(
+                child: _buildToggleTab(
+                  title: 'History',
+                  icon: Icons.history,
+                  value: _CompactPanelView.history,
+                ),
               ),
             ],
-            selected: {_compactPanelView},
-            onSelectionChanged: (selection) {
-              setState(() {
-                _compactPanelView = selection.first;
-              });
-              _saveCompactView();
-            },
           ),
+        ],
+      ),
+    );
+
+    final dummyAction = const SizedBox(width: 220, height: 40);
+
+    return Stack(
+      children: [
+        Column(
+          children: [
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: _compactPanelView == _CompactPanelView.keypad
+                    ? KeyedSubtree(
+                        key: const ValueKey<String>('keypad'),
+                        child: _buildFunctionPad(headerAction: dummyAction),
+                      )
+                    : KeyedSubtree(
+                        key: const ValueKey<String>('history'),
+                        child: CalculatorHistoryPanel(
+                          headerAction: dummyAction,
+                          historyItems: _historyItems,
+                          onClearHistory: _clearHistory,
+                          onReuseEntry: _reuseHistoryEntry,
+                          onDeleteEntry: _deleteHistoryEntry,
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: _compactPanelView == _CompactPanelView.keypad
-                ? KeyedSubtree(
-                    key: const ValueKey<String>('keypad'),
-                    child: _buildFunctionPad(),
-                  )
-                : KeyedSubtree(
-                    key: const ValueKey<String>('history'),
-                    child: CalculatorHistoryPanel(
-                      historyItems: _historyItems,
-                      onClearHistory: _clearHistory,
-                      onReuseEntry: _reuseHistoryEntry,
-                      onDeleteEntry: _deleteHistoryEntry,
-                    ),
-                  ),
-          ),
-        ),
+        Positioned(left: 24, top: 24, child: segmentButton),
       ],
     );
   }
 
-  Widget _buildFunctionPad() {
+  Widget _buildToggleTab({
+    required String title,
+    required IconData icon,
+    required _CompactPanelView value,
+  }) {
+    final isSelected = _compactPanelView == value;
+    final theme = Theme.of(context);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (!isSelected) {
+          setState(() {
+            _compactPanelView = value;
+          });
+          _saveCompactView();
+        }
+      },
+      child: SizedBox(
+        height: 40,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 8),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 250),
+              style: TextStyle(
+                color: isSelected
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+              child: Text(title),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFunctionPad({Widget? headerAction}) {
     return CalculatorFunctionPad(
+      headerAction: headerAction,
       functionRows: _functionRows,
       onDeletePressed: _backspace,
       onClearPressed: _clearExpression,
