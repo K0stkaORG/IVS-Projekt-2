@@ -1,5 +1,4 @@
 import 'package:test/test.dart';
-import 'package:syntax_tree/expression.dart';
 import 'package:syntax_tree/expression_types.dart';
 import 'package:syntax_tree/evaluation_result.dart';
 
