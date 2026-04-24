@@ -44,7 +44,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
   static const String _brandTitleAsset = 'assets/title/title500.png';
   static const String _historyStorageKey = 'calculator.history';
   static const String _resultStorageKey = 'calculator.result';
-  static const String _expressionStorageKey = 'calculator.expression';
   static const String _compactViewStorageKey = 'calculator.compact_view';
   static const int _maxHistoryItems = 50;
   static const Duration _previewDebounce = Duration(milliseconds: 200);
@@ -118,7 +117,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
       final String tex = _expressionController.currentEditingValue(
         placeholderWhenEmpty: false,
       );
-      _saveExpression(tex);
       _previewDebounceTimer?.cancel();
       _previewDebounceTimer = Timer(_previewDebounce, () {
         if (!mounted) {
@@ -196,7 +194,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
   bool _showAsDecimal = false;
 
   /// Evaluates the expression and stores it as a history item.
-  void _calculateExpression({bool reuseTree = false, bool isToggle = false}) {
+  void _calculateExpression({
+    bool reuseTree = false,
+    bool isToggle = false,
+    bool saveToHistory = false,
+  }) {
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
@@ -253,7 +255,9 @@ class _CalculatorPageState extends State<CalculatorPage> {
         _expressionErrorText = null;
         if (!reuseTree) {
           _currentPrecision = 10;
-          _appendHistoryEntry(tex, formattedResult);
+          if (saveToHistory) {
+            _appendHistoryEntry(tex, formattedResult);
+          }
         }
       });
       _saveState();
@@ -313,7 +317,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
     final prefs = await SharedPreferences.getInstance();
     final rawJson = prefs.getString(_historyStorageKey);
     final persistedResult = prefs.getString(_resultStorageKey);
-    final persistedExpression = prefs.getString(_expressionStorageKey);
     final persistedCompactView = prefs.getString(_compactViewStorageKey);
     try {
       var loadedEntries = <HistoryEntry>[];
@@ -347,17 +350,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
         }
       });
 
-      if (persistedExpression != null &&
-          persistedExpression.trim().isNotEmpty) {
-        try {
-          final parsedExpression = CustomTeXParser(persistedExpression).parse();
-          _expressionController.updateValue(parsedExpression);
-        } catch (_) {
-          _expressionController.clear();
-          _expressionController.addLeaf(persistedExpression);
-        }
-      }
-    } catch (_) {
+      _expressionController.clear();
+    } catch (e) {
       // Ignore malformed persisted history and keep current in-memory defaults.
     }
   }
@@ -377,11 +371,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
   Future<void> _saveResult() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_resultStorageKey, _resultText);
-  }
-
-  Future<void> _saveExpression(String expression) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_expressionStorageKey, expression);
   }
 
   Future<void> _saveCompactView() async {
@@ -418,9 +407,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
       ),
       body: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.enter): _calculateExpression,
-          const SingleActivator(LogicalKeyboardKey.numpadEnter):
-              _calculateExpression,
+          const SingleActivator(LogicalKeyboardKey.enter): () =>
+              _calculateExpression(saveToHistory: true),
+          const SingleActivator(LogicalKeyboardKey.numpadEnter): () =>
+              _calculateExpression(saveToHistory: true),
         },
         child: Focus(
           autofocus: true,
@@ -442,7 +432,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
                         child: CalculatorDisplay(
                           controller: _expressionController,
                           focusNode: _expressionFocusNode,
-                          onSubmitRequested: _calculateExpression,
+                          onSubmitRequested: () =>
+                              _calculateExpression(saveToHistory: true),
                           errorText: _expressionErrorText,
                           resultText: _resultText,
                           onIncreasePrecisionRequested:
