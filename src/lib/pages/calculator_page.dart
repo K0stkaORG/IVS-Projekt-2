@@ -90,7 +90,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       FunctionButtonData(label: '5', insertion: '5', isNumber: true),
       FunctionButtonData(label: '6', insertion: '6', isNumber: true),
       FunctionButtonData(label: '×', insertion: r'\cdot'),
-      FunctionButtonData(label: '÷', insertion: r'\div'),
+      FunctionButtonData(label: '÷', insertion: r'\frac'),
     ],
     [
       FunctionButtonData(label: '1', insertion: '1', isNumber: true),
@@ -154,6 +154,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
     } else if (text == r'\nrt_') {
       _expressionController.addFunction(r'\sqrt', [
         TeXArg.brackets,
+        TeXArg.braces,
+      ]);
+    } else if (text == r'\frac') {
+      _expressionController.addFunction(r'\frac', [
+        TeXArg.braces,
         TeXArg.braces,
       ]);
     } else if (text == '^') {
