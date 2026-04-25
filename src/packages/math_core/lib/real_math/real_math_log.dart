@@ -107,11 +107,7 @@ void _evaluateLnExpression(LnExpression expression, int precision) {
   try {
     final lnMantissa = _lnMantissa(value, workScale);
 
-    final mantissa = _roundScaleMantissa(
-      lnMantissa,
-      workScale,
-      targetScale,
-    );
+    final mantissa = _roundScaleMantissa(lnMantissa, workScale, targetScale);
 
     expression.value = RealResult(
       mantissa: _applyOutputBias(mantissa, targetScale, precision),
@@ -153,11 +149,7 @@ void _evaluateLogExpression(LogExpression expression, int precision) {
 
     final quotient = _divSameScale(lnValue, lnBase, workScale);
 
-    final mantissa = _roundScaleMantissa(
-      quotient,
-      workScale,
-      targetScale,
-    );
+    final mantissa = _roundScaleMantissa(quotient, workScale, targetScale);
 
     expression.value = RealResult(
       mantissa: _applyOutputBias(mantissa, targetScale, precision),
