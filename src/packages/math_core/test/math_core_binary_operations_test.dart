@@ -290,6 +290,15 @@ void main() {
         expectValueOneOf(root, ["2", "2.0000"]);
       });
 
+      test("evaluates log100(10) as exactly 0.5", () {
+        final root = log(lit("100.0"), lit("10.0"));
+        final tree = treeWith(root);
+
+        MathCore.evaluate(tree, 4);
+
+        expectValueOneOf(root, ["1/2", "0.5000"]);
+      });
+
       test("ln of a negative number reports error", () {
         final root = ln(sub(lit("0.0"), lit("1.0")));
         final tree = treeWith(root);
