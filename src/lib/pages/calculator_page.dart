@@ -204,6 +204,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
     );
 
     if (!reuseTree) {
+      _currentPrecision = 10;
+      _showAsDecimal = false;
       debugPrint('Calculating expression: $tex');
       if (tex.trim().isEmpty) {
         setState(() {
@@ -236,10 +238,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
       MathCore.evaluate(tree, _currentPrecision);
 
       final value = tree.root?.value;
-
-      if (!reuseTree) {
-        _showAsDecimal = false;
-      }
 
       final String formattedResult;
       if (value == null) {
