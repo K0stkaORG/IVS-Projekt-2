@@ -1,21 +1,3 @@
-Prostredi
----------
-
-Ubuntu 64bit
-Windows 64bit
-
-Autori
-------
-
-Název týmu
-- xburesd00 David Alois Bureš 
-- xkostkj00 Jan Kostka
-- xpollal00 Lukáš Pollák 
-
-Licence
--------
-
-Tento program je poskytovan...
 
 # C-Real
 
@@ -56,3 +38,23 @@ Zkontrolujte své nastavení:
 
 ```bash
 flutter doctor
+```
+
+Prostredi
+---------
+
+Ubuntu 64bit
+Windows 64bit
+
+Autori
+------
+
+Název týmu
+- xburesd00 David Alois Bureš 
+- xkostkj00 Jan Kostka
+- xpollal00 Lukáš Pollák 
+
+Licence
+-------
+
+Tento program je poskytovan...
