@@ -1,52 +1,58 @@
-# C-Real 
+Prostredi
+---------
 
-A simple cross-platform calculator app with infinite precision results, build with Flutter and packaged for Linux (`.deb`) and Windows.
+Ubuntu 64bit
+Windows 64bit
+
+Autori
+------
+
+Název týmu
+- xburesd00 David Alois Bureš 
+- xkostkj00 Jan Kostka
+- xpollal00 Lukáš Pollák 
+
+Licence
+-------
+
+Tento program je poskytovan...
+
+# C-Real
+
+Jednoduchá multiplatformní kalkulačka s výsledky s neomezenou přesností, vytvořená ve Flutteru a balená pro Linux (`.deb`) a Windows.
 
 ![Flutter](https://img.shields.io/badge/Flutter-Framework-blue)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-green)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![Platforma](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-green)
+![Licence](https://img.shields.io/badge/License-MIT-yellow)
 
-## Overview
+## Funkce
 
-This project is a calculator application developed with Flutter. It provides a
-clean UI, basic arithmetic operations, and desktop builds for Windows and Linux.
+- Základní aritmetika: sčítání, odčítání, násobení, dělení
+- Výsledky s neomezenou přesností pomocí vlastní matematické knihovny
+- Historie výpočtů
+- Čisté a responzivní uživatelské rozhraní ve Flutteru
+- Podpora desktopových platforem
+- Moderne navržené UI
 
-## Features
+## Screenshoty
 
-- Basic arithmetic: addition, subtraction, multiplication, division
-- Clean and responsive Flutter UI
-- Desktop support
-- Linux package export as `.deb`
-- Windows executable/distribution build
-- Lightweight and easy to use
+ADD SCREENSHOTS
 
-## Screenshots
+## Jak začít
 
-Add screenshots here.
+INSTRUKCE PRO SPUŠTĚNÍ A TESTOVÁNÍ APLIKACE
 
-### Main UI
+### Požadavky
 
-![Calculator Screenshot](docs/images/screenshot.png)
-
-## Supported Platforms
-
-- Windows
-- Linux
-  - Debian/Ubuntu via `.deb`
-
-## Getting Started
-
-### Prerequisites
-
-Make sure you have installed:
+Ujistěte se, že máte nainstalováno:
 
 - [Flutter](https://docs.flutter.dev/get-started/install)
-- [Dart](https://dart.dev/get-dart) (usually included with Flutter)
-- A desktop-enabled Flutter setup
-- For Linux packaging: Debian/Ubuntu build tools
-- For Windows builds: Windows desktop support enabled in Flutter
+- [Dart](https://dart.dev/get-dart) (obvykle je součástí Flutteru)
+- Flutter s podporou desktopových platforem
+- Pro balení pro Linux: build nástroje pro Debian/Ubuntu
+- Pro buildy pro Windows: povolenou podporu desktopu ve Flutteru
 
-Check your setup:
+Zkontrolujte své nastavení:
 
 ```bash
 flutter doctor
