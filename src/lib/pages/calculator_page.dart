@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:syntax_tree/evaluation_result.dart';
 
@@ -51,8 +52,9 @@ class _CalculatorPageState extends State<CalculatorPage> {
       MathFieldEditingController();
   final FocusNode _expressionFocusNode = FocusNode();
   _CompactPanelView _compactPanelView = _CompactPanelView.keypad;
-  String _resultText = '0';
+  String _resultText = '';
   String? _expressionErrorText;
+  bool _isCalculating = false;
   Timer? _previewDebounceTimer;
 
   final List<HistoryEntry> _historyItems = [];
@@ -194,16 +196,23 @@ class _CalculatorPageState extends State<CalculatorPage> {
     _expressionFocusNode.requestFocus();
   }
 
-  final SyntaxTree tree = SyntaxTree();
+  SyntaxTree tree = SyntaxTree();
   int _currentPrecision = 10;
   bool _showAsDecimal = false;
 
   /// Evaluates the expression and stores it as a history item.
-  void _calculateExpression({
+  Future<void> _calculateExpression({
     bool reuseTree = false,
     bool isToggle = false,
     bool saveToHistory = false,
-  }) {
+    int precisionIncrement = 10,
+  }) async {
+    if (!reuseTree) {
+      setState(() {
+        _isCalculating = true;
+      });
+    }
+
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
@@ -215,6 +224,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       if (tex.trim().isEmpty) {
         setState(() {
           _expressionErrorText = 'Enter an expression.';
+          _isCalculating = false;
         });
         return;
       }
@@ -231,27 +241,26 @@ class _CalculatorPageState extends State<CalculatorPage> {
         setState(() {
           _resultText = 'Error';
           _expressionErrorText = 'Invalid expression. Please check syntax.';
+          _isCalculating = false;
         });
         _saveResult();
         return;
       }
     } else if (!isToggle) {
-      _currentPrecision += 10;
+      _currentPrecision += precisionIncrement;
     }
 
     try {
-      MathCore.evaluate(tree, _currentPrecision);
-
-      final value = tree.root?.value;
-
       final String formattedResult;
-      if (value == null) {
-        throw FormatException('Evaluation did not produce a result.');
-      } else if (value is RationalResult && _showAsDecimal) {
-        formattedResult = value.decimalValue;
-      } else {
-        formattedResult = value.toString();
-      }
+
+      final result = await _runEvaluateIsolate(
+        tree,
+        _currentPrecision,
+        _showAsDecimal,
+      );
+
+      tree = result.$1;
+      formattedResult = result.$2;
 
       setState(() {
         _resultText = formattedResult;
@@ -271,6 +280,12 @@ class _CalculatorPageState extends State<CalculatorPage> {
         _expressionErrorText = 'Evaluation error.';
       });
       _saveResult();
+    } finally {
+      if (mounted && !reuseTree) {
+        setState(() {
+          _isCalculating = false;
+        });
+      }
     }
   }
 
@@ -439,11 +454,20 @@ class _CalculatorPageState extends State<CalculatorPage> {
                               _calculateExpression(saveToHistory: true),
                           errorText: _expressionErrorText,
                           resultText: _resultText,
+                          isCalculating: _isCalculating,
                           onIncreasePrecisionRequested:
                               (tree.root?.value is RationalResult &&
                                   !_showAsDecimal)
                               ? null
                               : () => _calculateExpression(reuseTree: true),
+                          onAutoIncreasePrecisionRequested:
+                              (tree.root?.value is RationalResult &&
+                                  !_showAsDecimal)
+                              ? null
+                              : () => _calculateExpression(
+                                  reuseTree: true,
+                                  precisionIncrement: 50,
+                                ),
                           onToggleFractionRequested:
                               (tree.root?.value is RationalResult)
                               ? () {
@@ -637,6 +661,29 @@ class _CalculatorPageState extends State<CalculatorPage> {
       onFunctionPressed: _insertText,
     );
   }
+}
+
+Future<(SyntaxTree, String)> _runEvaluateIsolate(
+  SyntaxTree tree,
+  int precision,
+  bool showAsDecimal,
+) {
+  return Isolate.run(() {
+    MathCore.evaluate(tree, precision);
+
+    final value = tree.root?.value;
+    final String formattedResult;
+
+    if (value == null) {
+      throw FormatException('Evaluation did not produce a result.');
+    } else if (value is RationalResult && showAsDecimal) {
+      formattedResult = value.decimalValue;
+    } else {
+      formattedResult = value.toString();
+    }
+
+    return (tree, formattedResult);
+  });
 }
 
 enum _CompactPanelView { keypad, history }

@@ -16,19 +16,23 @@ class CalculatorDisplay extends StatefulWidget {
     required this.onSubmitRequested,
     required this.resultText,
     this.onIncreasePrecisionRequested,
+    this.onAutoIncreasePrecisionRequested,
     this.onToggleFractionRequested,
     this.errorText,
     this.helperText,
+    this.isCalculating = false,
   });
 
   final MathFieldEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onSubmitRequested;
   final VoidCallback? onIncreasePrecisionRequested;
+  final VoidCallback? onAutoIncreasePrecisionRequested;
   final VoidCallback? onToggleFractionRequested;
   final String resultText;
   final String? errorText;
   final String? helperText;
+  final bool isCalculating;
 
   @override
   State<CalculatorDisplay> createState() => _CalculatorDisplayState();
@@ -43,7 +47,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
   static const Curve _emphasizedCurve = Curves.easeOutCubic;
   static const Curve _deceleratedCurve = Curves.easeOutQuart;
   static const double _resultPanelHeight = 112;
-  static const int _precisionPrefetchDigits = 5;
+  static const int _precisionPrefetchDigits = 48;
 
   late final ScrollController _scrollController = ScrollController();
   late final ScrollController _resultScrollController = ScrollController()
@@ -52,6 +56,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
   bool _showLeftOverflowIndicator = false;
   bool _preserveResultScrollOnUpdate = false;
   double? _pendingResultOffset;
+  double? _resultTargetOffset;
   bool _isPrefetchingPrecision = false;
   bool _hasExpression = false;
   bool _isFocused = false;
@@ -59,6 +64,9 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
   double _resultHorizontalDragRemainder = 0;
   double _resultVerticalDragRemainder = 0;
   Timer? _resultSnapDebounce;
+
+  Timer? _spinnerTimer;
+  bool _showSpinner = false;
 
   bool get _hasResult => widget.resultText.trim().isNotEmpty;
   bool get _showAnimatedEmptyState => !_hasExpression && !_isFocused;
@@ -86,6 +94,24 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
   void didUpdateWidget(covariant CalculatorDisplay oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    if (widget.isCalculating != oldWidget.isCalculating) {
+      if (widget.isCalculating) {
+        _spinnerTimer?.cancel();
+        _spinnerTimer = Timer(const Duration(milliseconds: 300), () {
+          if (mounted && widget.isCalculating) {
+            setState(() {
+              _showSpinner = true;
+            });
+          }
+        });
+      } else {
+        _spinnerTimer?.cancel();
+        setState(() {
+          _showSpinner = false;
+        });
+      }
+    }
+
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_handleExpressionChanged);
       widget.controller.addListener(_handleExpressionChanged);
@@ -99,23 +125,45 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     }
 
     if (oldWidget.resultText != widget.resultText) {
+      double? preservedTargetOffset;
+
+      if (_preserveResultScrollOnUpdate &&
+          mounted &&
+          _resultScrollController.hasClients) {
+        final double step = _resultCharacterStep(context);
+        final int addedCharacters =
+            widget.resultText.length - oldWidget.resultText.length;
+        final double baseOffset =
+            _pendingResultOffset ??
+            _resultTargetOffset ??
+            _resultScrollController.offset;
+        final double precisionCompensationOffset =
+            math.max(0, addedCharacters) * step;
+        final double estimatedMaxScrollExtent =
+            _resultScrollController.position.maxScrollExtent +
+            precisionCompensationOffset;
+
+        preservedTargetOffset = _snapResultOffset(
+          baseOffset + precisionCompensationOffset,
+        ).clamp(0.0, estimatedMaxScrollExtent);
+
+        _resultTargetOffset = preservedTargetOffset;
+        _resultScrollController.position.correctPixels(preservedTargetOffset);
+      }
+
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_resultScrollController.hasClients) {
           return;
         }
 
         if (_preserveResultScrollOnUpdate) {
-          final double step = _resultCharacterStep(context);
-          final int addedCharacters =
-              widget.resultText.length - oldWidget.resultText.length;
-          final double compensationOffset =
-              math.max(0, addedCharacters - 1) * step;
-          final double targetOffset =
-              ((_pendingResultOffset ?? 0) + compensationOffset).clamp(
-                0.0,
-                _resultScrollController.position.maxScrollExtent,
-              );
+          final double targetOffset = (preservedTargetOffset ?? 0).clamp(
+            0.0,
+            _resultScrollController.position.maxScrollExtent,
+          );
+
           _scrollResultTo(_snapResultOffset(targetOffset));
+
           _preserveResultScrollOnUpdate = false;
           _pendingResultOffset = null;
           _isPrefetchingPrecision = false;
@@ -140,6 +188,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
   void _handleExpressionChanged() {
     _preserveResultScrollOnUpdate = false;
     _pendingResultOffset = null;
+    _resultTargetOffset = null;
     _isPrefetchingPrecision = false;
 
     final bool nextHasExpression = _currentExpressionText().trim().isNotEmpty;
@@ -163,6 +212,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     if (!_resultScrollController.hasClients) {
       return;
     }
+    _resultTargetOffset = 0;
     _resultScrollController.jumpTo(0);
   }
 
@@ -228,7 +278,10 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
       math.max(0.0, _resultScrollController.position.maxScrollExtent),
     );
 
+    _resultTargetOffset = clampedOffset;
+
     if ((clampedOffset - _resultScrollController.offset).abs() < 0.5) {
+      _handleResultScroll();
       return;
     }
 
@@ -243,21 +296,25 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     }
   }
 
-  void _maybePrefetchPrecision(BuildContext context, int direction) {
+  void _maybePrefetchPrecision(
+    BuildContext context,
+    int direction,
+    double currentOffset,
+  ) {
     if (!_resultScrollController.hasClients || direction >= 0) {
       return;
     }
 
     final double step = _resultCharacterStep(context);
     final double prefetchThreshold = step * _precisionPrefetchDigits;
-    final double currentOffset = _resultScrollController.offset;
 
     if (currentOffset <= prefetchThreshold && !_isPrefetchingPrecision) {
       _preserveResultScrollOnUpdate = true;
-      _pendingResultOffset =
-          currentOffset + (step * (_precisionPrefetchDigits - 1));
+      _pendingResultOffset = _snapResultOffset(
+        currentOffset + (step * direction),
+      );
       _isPrefetchingPrecision = true;
-      widget.onIncreasePrecisionRequested?.call();
+      widget.onAutoIncreasePrecisionRequested?.call();
     }
   }
 
@@ -271,11 +328,23 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     }
 
     final double step = _resultCharacterStep(context);
-    _maybePrefetchPrecision(context, direction);
-    _scrollResultTo(
-      _snapResultOffset(_resultScrollController.offset + (step * direction)),
-      animated: animated,
+    final double currentTargetOffset = _snapResultOffset(
+      _resultTargetOffset ?? _resultScrollController.offset,
     );
+    final bool wasPrefetchingPrecision = _isPrefetchingPrecision;
+    final double targetOffset = _snapResultOffset(
+      currentTargetOffset + (step * direction),
+    );
+
+    _maybePrefetchPrecision(context, direction, currentTargetOffset);
+
+    if (wasPrefetchingPrecision && _pendingResultOffset != null) {
+      _pendingResultOffset = _snapResultOffset(
+        _pendingResultOffset! + (step * direction),
+      );
+    }
+
+    _scrollResultTo(targetOffset, animated: animated);
   }
 
   void _consumeSnappedDelta(BuildContext context, double delta, Axis axis) {
@@ -292,8 +361,8 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
       _resultHorizontalDragRemainder += delta;
       while (_resultHorizontalDragRemainder.abs() >= step) {
         final int direction = _resultHorizontalDragRemainder.isNegative
-            ? -1
-            : 1;
+            ? 1
+            : -1;
         _scrollResultByStep(context, direction);
         _resultHorizontalDragRemainder +=
             _resultHorizontalDragRemainder.isNegative ? step : -step;
@@ -322,7 +391,9 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
         return;
       }
       _scrollResultTo(
-        _snapResultOffset(_resultScrollController.offset),
+        _snapResultOffset(
+          _resultTargetOffset ?? _resultScrollController.offset,
+        ),
         animated: true,
       );
     });
@@ -336,20 +407,21 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
       return;
     }
 
-    final double dominantDelta =
-        event.scrollDelta.dy.abs() > event.scrollDelta.dx.abs()
-        ? event.scrollDelta.dy
-        : event.scrollDelta.dx;
+    final bool isHorizontalScroll =
+        event.scrollDelta.dx.abs() >= event.scrollDelta.dy.abs();
+    final double dominantDelta = isHorizontalScroll
+        ? event.scrollDelta.dx
+        : event.scrollDelta.dy;
 
     if (dominantDelta == 0) {
       return;
     }
 
-    _scrollResultByStep(
-      context,
-      dominantDelta.isNegative ? -1 : 1,
-      animated: true,
-    );
+    final int direction = isHorizontalScroll
+        ? (dominantDelta.isNegative ? 1 : -1)
+        : (dominantDelta.isNegative ? -1 : 1);
+
+    _scrollResultByStep(context, direction);
   }
 
   int? _currentDecimalDigitIndex(BuildContext context, String value) {
@@ -373,8 +445,9 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
       return totalDecimalDigits;
     }
 
-    final int scrolledCharacterSteps = (_resultScrollController.offset / step)
-        .round();
+    final int scrolledCharacterSteps =
+        ((_resultTargetOffset ?? _resultScrollController.offset) / step)
+            .round();
     final int rightmostCharacterIndex =
         value.length - 1 - scrolledCharacterSteps;
 
@@ -429,6 +502,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     widget.controller.removeListener(_handleExpressionChanged);
     widget.focusNode.removeListener(_handleFocusChanged);
     _resultSnapDebounce?.cancel();
+    _spinnerTimer?.cancel();
     _resultScrollController
       ..removeListener(_handleResultScroll)
       ..dispose();
@@ -691,17 +765,42 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                               horizontal: 18,
                               vertical: 12,
                             ),
-                            child: Text(
-                              effectiveResult,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: _resultTextStyle(context).copyWith(
-                                color: _hasResult
-                                    ? scheme.onSurface
-                                    : scheme.onSurfaceVariant.withValues(
-                                        alpha: 0.72,
+                            child: AnimatedSwitcher(
+                              duration: _resultAnimationDuration,
+                              switchInCurve: _emphasizedCurve,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                );
+                              },
+                              child: _showSpinner
+                                  ? const Padding(
+                                      key: ValueKey<String>('result-spinner'),
+                                      padding: EdgeInsets.only(right: 8.0),
+                                      child: SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       ),
-                              ),
+                                    )
+                                  : Text(
+                                      effectiveResult,
+                                      key: const ValueKey<String>(
+                                        'result-text',
+                                      ),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: _resultTextStyle(context).copyWith(
+                                        color: _hasResult
+                                            ? scheme.onSurface
+                                            : scheme.onSurfaceVariant
+                                                  .withValues(alpha: 0.72),
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
