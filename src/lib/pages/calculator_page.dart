@@ -74,7 +74,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       FunctionButtonData(label: 'ln(x)', insertion: r'\ln'),
     ],
     [
-      FunctionButtonData(label: 'x²', insertion: '^{2}'),
+      FunctionButtonData(label: 'x²', insertion: '__POWER_TWO__'),
       FunctionButtonData(label: 'xʸ', insertion: '^'),
       FunctionButtonData(label: '×10ˣ', insertion: r'\cdot 10^'),
       FunctionButtonData(label: '√x', insertion: r'\sqrt{'),
@@ -163,6 +163,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
         TeXArg.braces,
         TeXArg.braces,
       ]);
+    } else if (text == '__POWER_TWO__') {
+      _expressionController.addFunction('^', [TeXArg.braces]);
+      _expressionController.addLeaf('2');
+      _expressionController.goNext();
     } else if (text == '^') {
       _expressionController.addFunction('^', [TeXArg.braces]);
     } else if (text == r'\log_') {
