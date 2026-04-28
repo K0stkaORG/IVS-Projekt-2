@@ -20,6 +20,7 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
 
   // Syntax tree is reused for precision updates.
   SyntaxTree _syntaxTree = SyntaxTree();
+  String? _cachedSyntaxTreeTeX;
 
   Future<void> _loadPersistedState();
   Future<void> _saveState();
@@ -46,6 +47,7 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
+    final bool reuseCachedTreeForPreview = tex == _cachedSyntaxTreeTeX;
 
     _previewDebounceTimer?.cancel();
     _previewDebounceTimer = Timer(CalculatorPageConstants.previewDebounce, () {
@@ -54,13 +56,19 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
       }
 
       if (tex.trim().isEmpty) {
+        _syntaxTree.clear();
+        _cachedSyntaxTreeTeX = null;
         setState(() {
           _expressionErrorText = null;
           _resultText = '';
         });
         _saveResult();
       } else {
-        _calculateExpression();
+        _calculateExpression(
+          reuseTree: reuseCachedTreeForPreview,
+          // Cursor movement should not alter precision-related state.
+          isToggle: reuseCachedTreeForPreview,
+        );
       }
     });
   }
@@ -175,6 +183,7 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
         // Reset the syntax tree before loading a newly parsed expression.
         _syntaxTree.clear();
         _syntaxTree.parseEquation(parsedExpression.toString());
+        _cachedSyntaxTreeTeX = tex;
       } catch (error) {
         setState(() {
           _resultText = 'Error';
