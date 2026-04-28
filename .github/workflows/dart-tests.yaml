@@ -106,7 +106,7 @@ jobs:
                       ${{ runner.os }}-pub-cache-
 
             - name: Install Dependencies
-              working-directory: src
+              working-directory: src/packages/math_core
               run: flutter pub get
 
             - name: Run Performance Regression Benchmark
