@@ -24,6 +24,11 @@ class CalculatorDisplay extends StatefulWidget {
     this.errorText,
     this.helperText,
     this.isCalculating = false,
+    this.resultCopyButtonKey,
+    this.resultPrecisionButtonKey,
+    this.resultToggleButtonKey,
+    this.resultJumpButtonKey,
+    this.resultFieldKey,
   });
 
   /// Math field controller for the expression editor.
@@ -55,6 +60,21 @@ class CalculatorDisplay extends StatefulWidget {
 
   /// Whether a calculation is currently running.
   final bool isCalculating;
+
+  /// Optional key for the result copy button.
+  final Key? resultCopyButtonKey;
+
+  /// Optional key for the result precision button.
+  final Key? resultPrecisionButtonKey;
+
+  /// Optional key for the result fraction/decimal toggle button.
+  final Key? resultToggleButtonKey;
+
+  /// Optional key for the jump-to-most-significant-digit button.
+  final Key? resultJumpButtonKey;
+
+  /// Optional key for the result viewport field.
+  final Key? resultFieldKey;
 
   @override
   State<CalculatorDisplay> createState() => _CalculatorDisplayState();
@@ -353,6 +373,11 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
           resultViewportController: _resultViewportController,
           onIncreasePrecisionRequested: widget.onIncreasePrecisionRequested,
           onToggleFractionRequested: widget.onToggleFractionRequested,
+          copyButtonKey: widget.resultCopyButtonKey,
+          increasePrecisionButtonKey: widget.resultPrecisionButtonKey,
+          toggleFractionButtonKey: widget.resultToggleButtonKey,
+          jumpButtonKey: widget.resultJumpButtonKey,
+          resultViewportKey: widget.resultFieldKey,
           resultViewport: CalculatorResultViewport(
             controller: _resultViewportController,
             resultText: widget.resultText,

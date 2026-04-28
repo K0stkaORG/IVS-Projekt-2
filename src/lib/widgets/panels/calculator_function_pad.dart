@@ -18,6 +18,7 @@ class CalculatorFunctionPad extends StatelessWidget {
     required this.onClearPressed,
     required this.onFractionPressed,
     required this.onFunctionPressed,
+    this.buttonKeys = const <String, Key>{},
   });
 
   /// Optional action widget shown in the header (e.g., segmented control for compact view).
@@ -37,6 +38,9 @@ class CalculatorFunctionPad extends StatelessWidget {
 
   /// Callback invoked with the text inserted by a function button.
   final ValueChanged<String> onFunctionPressed;
+
+  /// Optional per-button keys indexed by insertion token.
+  final Map<String, Key> buttonKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +115,7 @@ class CalculatorFunctionPad extends StatelessWidget {
                                     horizontal: 4.0,
                                   ),
                                   child: TextButton(
+                                    key: buttonKeys[button.insertion],
                                     onPressed: () =>
                                         onFunctionPressed(button.insertion),
                                     style: TextButton.styleFrom(

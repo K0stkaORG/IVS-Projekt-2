@@ -16,6 +16,8 @@ mixin _CalculatorPagePersistence on _CalculatorPageStateBase {
     final persistedCompactView = prefs.getString(
       CalculatorPageConstants.compactViewStorageKey,
     );
+    final bool hasSeenTutorial =
+        prefs.getBool(CalculatorPageConstants.tutorialSeenStorageKey) ?? false;
 
     try {
       var loadedEntries = <HistoryEntry>[];
@@ -52,6 +54,20 @@ mixin _CalculatorPagePersistence on _CalculatorPageStateBase {
       });
 
       _expressionController.clear();
+
+      if (!hasSeenTutorial) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          _tutorialCoordinator.start(
+            context,
+            persistCompletion: true,
+            onStart: _prepareTutorialExpression,
+            onEnd: _finishTutorialExpression,
+          );
+        });
+      }
     } catch (_) {
       // Ignore malformed persisted history and keep current in-memory defaults.
     }

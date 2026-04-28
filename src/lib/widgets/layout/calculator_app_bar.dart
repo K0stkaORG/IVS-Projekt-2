@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Actions available from the calculator app bar menu.
 enum AppMenuAction {
+  /// Starts the in-app tutorial.
+  tutorial,
+
   /// Opens the standard about dialog.
   about,
 }
@@ -11,11 +14,16 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Creates the calculator app bar.
   const CalculatorAppBar({
     super.key,
+    required this.menuButtonKey,
     required this.title,
     required this.titleAssetPath,
     required this.logoAssetPath,
+    required this.onTutorialSelected,
     required this.onAboutSelected,
   });
+
+  /// Key attached to app bar menu button for tutorial spotlight.
+  final GlobalKey menuButtonKey;
 
   /// Title shown in the app bar.
   final String title;
@@ -28,6 +36,9 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Callback invoked when the user selects the about menu action.
   final VoidCallback onAboutSelected;
+
+  /// Callback invoked when the user selects the tutorial menu action.
+  final VoidCallback onTutorialSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +63,24 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
           icon: const Icon(Icons.menu),
           onSelected: (AppMenuAction action) {
             switch (action) {
+              case AppMenuAction.tutorial:
+                onTutorialSelected();
+                break;
               case AppMenuAction.about:
                 onAboutSelected();
+                break;
             }
           },
+          key: menuButtonKey,
           itemBuilder: (context) => const [
+            PopupMenuItem<AppMenuAction>(
+              value: AppMenuAction.tutorial,
+              child: ListTile(
+                leading: Icon(Icons.school_outlined),
+                title: Text('Tutorial'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
             PopupMenuItem<AppMenuAction>(
               value: AppMenuAction.about,
               child: ListTile(

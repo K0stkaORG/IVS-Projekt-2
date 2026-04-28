@@ -4,6 +4,11 @@ part of 'calculator_page.dart';
 ///
 /// Manages text insertion, evaluation, and history logic used by the UI.
 abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
+  final CalculatorTutorialTargets _tutorialTargets =
+      CalculatorTutorialTargets();
+  late final CalculatorTutorialCoordinator _tutorialCoordinator =
+      CalculatorTutorialCoordinator(targets: _tutorialTargets);
+
   final MathFieldEditingController _expressionController =
       MathFieldEditingController();
   final FocusNode _expressionFocusNode = FocusNode();
@@ -38,6 +43,7 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
 
   @override
   void dispose() {
+    _tutorialCoordinator.dispose();
     _previewDebounceTimer?.cancel();
     _cancelActiveEvaluation();
     _expressionController.dispose();
@@ -153,6 +159,23 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
     _expressionFocusNode.requestFocus();
   }
 
+  /// Seeds the expression field for tutorial walkthrough examples.
+  void _prepareTutorialExpression() {
+    _expressionController.clear();
+    _insertText(
+      '{'
+      r'\pi'
+      '}',
+    );
+    _expressionFocusNode.requestFocus();
+  }
+
+  /// Clears tutorial seed input and removes focus from the expression field.
+  void _finishTutorialExpression() {
+    _expressionController.clear();
+    _expressionFocusNode.unfocus();
+  }
+
   /// Evaluates the expression and stores it as a history item.
   Future<void> _calculateExpression({
     bool reuseTree = false,
@@ -216,10 +239,8 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
           );
       _activeEvaluationTask = evaluationTask;
 
-      final (
-        SyntaxTree evaluatedTree,
-        String formattedResult,
-      ) = await evaluationTask.result;
+      final (SyntaxTree evaluatedTree, String formattedResult) =
+          await evaluationTask.result;
 
       if (!mounted || requestGeneration != _evaluationGeneration) {
         return;

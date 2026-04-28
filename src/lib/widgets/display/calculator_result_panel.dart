@@ -19,6 +19,11 @@ class CalculatorResultPanel extends StatelessWidget {
     required this.resultViewportController,
     this.onIncreasePrecisionRequested,
     this.onToggleFractionRequested,
+    this.copyButtonKey,
+    this.increasePrecisionButtonKey,
+    this.toggleFractionButtonKey,
+    this.jumpButtonKey,
+    this.resultViewportKey,
   });
 
   /// Text displayed as the calculator result.
@@ -36,6 +41,21 @@ class CalculatorResultPanel extends StatelessWidget {
   /// Callback invoked when the fraction/decimal toggle is pressed.
   final VoidCallback? onToggleFractionRequested;
 
+  /// Optional key for the copy action button.
+  final Key? copyButtonKey;
+
+  /// Optional key for the increase precision action button.
+  final Key? increasePrecisionButtonKey;
+
+  /// Optional key for the fraction/decimal toggle action button.
+  final Key? toggleFractionButtonKey;
+
+  /// Optional key for the jump-to-most-significant-digit action button.
+  final Key? jumpButtonKey;
+
+  /// Optional key for the result viewport region.
+  final Key? resultViewportKey;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -45,12 +65,14 @@ class CalculatorResultPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
       child: [
         _ActionButton(
+          key: copyButtonKey,
           tooltip: 'Copy result',
           onPressed: enableCopy ? () => _copyResult(context, resultText) : null,
           child: const Icon(Icons.copy),
         ),
         const SizedBox(width: 8),
         _ActionButton(
+          key: increasePrecisionButtonKey,
           tooltip: onIncreasePrecisionRequested == null
               ? 'The result is precise'
               : 'Increase precision',
@@ -67,6 +89,7 @@ class CalculatorResultPanel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         _ActionButton(
+          key: toggleFractionButtonKey,
           tooltip: onToggleFractionRequested == null
               ? 'Result is not fractional'
               : 'Toggle fraction / decimal',
@@ -88,6 +111,7 @@ class CalculatorResultPanel extends StatelessWidget {
             final bool canJump =
                 resultViewportController.canJumpToMostSignificantDigit;
             return _ActionButton(
+              key: jumpButtonKey,
               tooltip: canJump
                   ? 'Jump to most significant digit'
                   : 'No left overflow to jump to',
@@ -99,7 +123,7 @@ class CalculatorResultPanel extends StatelessWidget {
           },
         ),
         const SizedBox(width: 12),
-        Expanded(child: resultViewport),
+        Expanded(key: resultViewportKey, child: resultViewport),
       ].row(),
     );
   }
@@ -117,6 +141,7 @@ class CalculatorResultPanel extends StatelessWidget {
 /// Small circular button used in the result action row.
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
+    super.key,
     required this.tooltip,
     required this.onPressed,
     required this.child,

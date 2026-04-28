@@ -13,6 +13,7 @@ import 'package:math_keyboard/src/foundation/node.dart';
 
 import 'compact_panel_view.dart';
 import 'calculator_page_constants.dart';
+import 'calculator_tutorial.dart';
 import '../../models/history_entry.dart';
 import '../../utils/compute/evaluate_isolate.dart';
 import '../../utils/parsing/custom_tex_parser.dart';

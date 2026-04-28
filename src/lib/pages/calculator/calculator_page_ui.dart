@@ -33,9 +33,15 @@ class _CalculatorPageState extends _CalculatorPageStateBase
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CalculatorAppBar(
+        menuButtonKey: _tutorialTargets.menuButtonKey,
         title: widget.title,
         titleAssetPath: CalculatorPageConstants.brandTitleAsset,
         logoAssetPath: CalculatorPageConstants.brandLogoAsset,
+        onTutorialSelected: () => _tutorialCoordinator.start(
+          context,
+          onStart: _prepareTutorialExpression,
+          onEnd: _finishTutorialExpression,
+        ),
         onAboutSelected: _showAboutDialog,
       ),
       body: CallbackShortcuts(
@@ -44,6 +50,10 @@ class _CalculatorPageState extends _CalculatorPageStateBase
               _calculateExpression(saveToHistory: true),
           const SingleActivator(LogicalKeyboardKey.numpadEnter): () =>
               _calculateExpression(saveToHistory: true),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+              _insertText(CalculatorPageConstants.cursorLeftToken),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+              _insertText(CalculatorPageConstants.cursorRightToken),
         },
         child: Focus(
           autofocus: true,
@@ -62,41 +72,53 @@ class _CalculatorPageState extends _CalculatorPageStateBase
                   child: [
                     SizedBox(
                       height: expressionHeight + resultHeight + 10,
-                      child: CalculatorDisplay(
-                        controller: _expressionController,
-                        focusNode: _expressionFocusNode,
-                        onSubmitRequested: () =>
-                            _calculateExpression(saveToHistory: true),
-                        errorText: _expressionErrorText,
-                        resultText: _resultText,
-                        isCalculating: _isCalculating,
-                        onIncreasePrecisionRequested:
-                            (_syntaxTree.root?.value is RationalResult &&
-                                !_showAsDecimal)
-                            ? null
-                            : () => _calculateExpression(reuseTree: true),
-                        onAutoIncreasePrecisionRequested:
-                            (_syntaxTree.root?.value is RationalResult &&
-                                !_showAsDecimal)
-                            ? null
-                            : () => _calculateExpression(
-                                reuseTree: true,
-                                precisionIncrement: 50,
-                              ),
-                        onToggleFractionRequested:
-                            (_syntaxTree.root?.value is RationalResult)
-                            ? () {
-                                setState(() {
-                                  _showAsDecimal = !_showAsDecimal;
-                                });
-                                if (_syntaxTree.root != null) {
-                                  _calculateExpression(
-                                    reuseTree: true,
-                                    isToggle: true,
-                                  );
+                      child: KeyedSubtree(
+                        key: _tutorialTargets.displayPanelKey,
+                        child: CalculatorDisplay(
+                          controller: _expressionController,
+                          focusNode: _expressionFocusNode,
+                          onSubmitRequested: () =>
+                              _calculateExpression(saveToHistory: true),
+                          errorText: _expressionErrorText,
+                          resultText: _resultText,
+                          isCalculating: _isCalculating,
+                          onIncreasePrecisionRequested:
+                              (_syntaxTree.root?.value is RationalResult &&
+                                  !_showAsDecimal)
+                              ? null
+                              : () => _calculateExpression(reuseTree: true),
+                          onAutoIncreasePrecisionRequested:
+                              (_syntaxTree.root?.value is RationalResult &&
+                                  !_showAsDecimal)
+                              ? null
+                              : () => _calculateExpression(
+                                  reuseTree: true,
+                                  precisionIncrement: 50,
+                                ),
+                          onToggleFractionRequested:
+                              (_syntaxTree.root?.value is RationalResult)
+                              ? () {
+                                  setState(() {
+                                    _showAsDecimal = !_showAsDecimal;
+                                  });
+                                  if (_syntaxTree.root != null) {
+                                    _calculateExpression(
+                                      reuseTree: true,
+                                      isToggle: true,
+                                    );
+                                  }
                                 }
-                              }
-                            : null,
+                              : null,
+                          resultCopyButtonKey:
+                              _tutorialTargets.resultCopyButtonKey,
+                          resultPrecisionButtonKey:
+                              _tutorialTargets.resultPrecisionButtonKey,
+                          resultToggleButtonKey:
+                              _tutorialTargets.resultToggleButtonKey,
+                          resultJumpButtonKey:
+                              _tutorialTargets.resultJumpButtonKey,
+                          resultFieldKey: _tutorialTargets.resultFieldKey,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -117,13 +139,19 @@ class _CalculatorPageState extends _CalculatorPageStateBase
 
   Widget _buildSplitContent() {
     return CalculatorSplitPanel(
-      leading: CalculatorHistoryPanel(
-        historyItems: _historyItems,
-        onClearHistory: _clearHistory,
-        onReuseEntry: _reuseHistoryEntry,
-        onDeleteEntry: _deleteHistoryEntry,
+      leading: KeyedSubtree(
+        key: _tutorialTargets.historyPanelKey,
+        child: CalculatorHistoryPanel(
+          historyItems: _historyItems,
+          onClearHistory: _clearHistory,
+          onReuseEntry: _reuseHistoryEntry,
+          onDeleteEntry: _deleteHistoryEntry,
+        ),
       ),
-      trailing: _buildFunctionPad(),
+      trailing: KeyedSubtree(
+        key: _tutorialTargets.keypadPanelKey,
+        child: _buildFunctionPad(),
+      ),
     );
   }
 
@@ -138,13 +166,19 @@ class _CalculatorPageState extends _CalculatorPageStateBase
         });
         _saveCompactView();
       },
-      keypadPanel: _buildFunctionPad(headerAction: segmentAction),
-      historyPanel: CalculatorHistoryPanel(
-        headerAction: segmentAction,
-        historyItems: _historyItems,
-        onClearHistory: _clearHistory,
-        onReuseEntry: _reuseHistoryEntry,
-        onDeleteEntry: _deleteHistoryEntry,
+      keypadPanel: KeyedSubtree(
+        key: _tutorialTargets.keypadPanelKey,
+        child: _buildFunctionPad(headerAction: segmentAction),
+      ),
+      historyPanel: KeyedSubtree(
+        key: _tutorialTargets.historyPanelKey,
+        child: CalculatorHistoryPanel(
+          headerAction: segmentAction,
+          historyItems: _historyItems,
+          onClearHistory: _clearHistory,
+          onReuseEntry: _reuseHistoryEntry,
+          onDeleteEntry: _deleteHistoryEntry,
+        ),
       ),
     );
   }

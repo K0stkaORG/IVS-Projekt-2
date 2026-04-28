@@ -26,6 +26,9 @@ class CalculatorPageConstants {
   /// Shared preferences key for compact view selection.
   static const String compactViewStorageKey = 'calculator.compact_view';
 
+  /// Shared preferences key tracking first-run tutorial completion.
+  static const String tutorialSeenStorageKey = 'calculator.tutorial_seen';
+
   /// Maximum number of history entries to keep.
   static const int maxHistoryItems = 50;
 
