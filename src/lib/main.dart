@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'pages/calculator_page.dart';
+import 'pages/calculator/calculator_page.dart';
 
 /// Starts the calculator application.
 void main() {

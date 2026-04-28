@@ -1,0 +1,277 @@
+part of 'calculator_page.dart';
+
+/// State for [CalculatorPage].
+///
+/// Manages text insertion, evaluation, and history logic used by the UI.
+abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
+  final MathFieldEditingController _expressionController =
+      MathFieldEditingController();
+  final FocusNode _expressionFocusNode = FocusNode();
+
+  final List<HistoryEntry> _historyItems = [];
+
+  CompactPanelView _compactPanelView = CompactPanelView.keypad;
+  String _resultText = '';
+  String? _expressionErrorText;
+  bool _isCalculating = false;
+  bool _showAsDecimal = false;
+  int _currentPrecision = 10;
+  Timer? _previewDebounceTimer;
+
+  // Syntax tree is reused for precision updates.
+  SyntaxTree _syntaxTree = SyntaxTree();
+
+  Future<void> _loadPersistedState();
+  Future<void> _saveState();
+  Future<void> _saveHistory();
+  Future<void> _saveResult();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPersistedState();
+    _expressionController.addListener(_handleExpressionChanged);
+  }
+
+  @override
+  void dispose() {
+    _previewDebounceTimer?.cancel();
+    _expressionController.dispose();
+    _expressionFocusNode.dispose();
+    super.dispose();
+  }
+
+  /// Handles expression edits and schedules a preview evaluation.
+  void _handleExpressionChanged() {
+    final String tex = _expressionController.currentEditingValue(
+      placeholderWhenEmpty: false,
+    );
+
+    _previewDebounceTimer?.cancel();
+    _previewDebounceTimer = Timer(CalculatorPageConstants.previewDebounce, () {
+      if (!mounted) {
+        return;
+      }
+
+      if (tex.trim().isEmpty) {
+        setState(() {
+          _expressionErrorText = null;
+          _resultText = '';
+        });
+        _saveResult();
+      } else {
+        _calculateExpression();
+      }
+    });
+  }
+
+  /// Inserts [text] into the expression field using the MathField controller.
+  void _insertText(String text) {
+    if (text == CalculatorPageConstants.cursorLeftToken) {
+      _expressionController.goBack();
+      return;
+    }
+
+    if (text == CalculatorPageConstants.cursorRightToken) {
+      _expressionController.goNext();
+      return;
+    }
+
+    if (text == r'\sqrt{') {
+      _expressionController.addFunction(r'\sqrt', [TeXArg.braces]);
+      return;
+    }
+
+    if (text == r'\nrt_') {
+      _expressionController.addFunction(r'\sqrt', [
+        TeXArg.brackets,
+        TeXArg.braces,
+      ]);
+      return;
+    }
+
+    if (text == r'\frac') {
+      _expressionController.addFunction(r'\frac', [
+        TeXArg.braces,
+        TeXArg.braces,
+      ]);
+      return;
+    }
+
+    if (text == '^') {
+      _expressionController.addFunction('^', [TeXArg.braces]);
+      return;
+    }
+
+    if (text == r'\log_') {
+      _expressionController.addFunction(r'\log_', [
+        TeXArg.braces,
+        TeXArg.parentheses,
+      ]);
+      return;
+    }
+
+    // Functions that should add parentheses automatically.
+    if (const [
+      r'\sin',
+      r'\cos',
+      r'\tan',
+      r'\ln',
+      r'\sin^{-1}',
+      r'\cos^{-1}',
+      r'\tan^{-1}',
+    ].contains(text)) {
+      _expressionController.addFunction(text, [TeXArg.parentheses]);
+      return;
+    }
+
+    _expressionController.addLeaf(text);
+  }
+
+  /// Removes the character immediately before the caret.
+  void _backspace() {
+    _expressionController.goBack(deleteMode: true);
+  }
+
+  /// Clears the entire expression field and returns focus to it.
+  void _clearExpression() {
+    _expressionController.clear();
+    _expressionFocusNode.requestFocus();
+  }
+
+  /// Evaluates the expression and stores it as a history item.
+  Future<void> _calculateExpression({
+    bool reuseTree = false,
+    bool isToggle = false,
+    bool saveToHistory = false,
+    int precisionIncrement = 10,
+  }) async {
+    if (!reuseTree) {
+      // Only show the calculating indicator for fresh evaluations.
+      setState(() {
+        _isCalculating = true;
+      });
+    }
+
+    final String tex = _expressionController.currentEditingValue(
+      placeholderWhenEmpty: false,
+    );
+
+    if (!reuseTree) {
+      _currentPrecision = 10;
+      _showAsDecimal = false;
+
+      if (tex.trim().isEmpty) {
+        setState(() {
+          _expressionErrorText = 'Enter an expression.';
+          _isCalculating = false;
+        });
+        return;
+      }
+
+      try {
+        final parsedExpression = CustomTeXParser(tex).parse();
+
+        // Reset the syntax tree before loading a newly parsed expression.
+        _syntaxTree.clear();
+        _syntaxTree.parseEquation(parsedExpression.toString());
+      } catch (error) {
+        setState(() {
+          _resultText = 'Error';
+          _expressionErrorText = 'Invalid expression. Please check syntax.';
+          _isCalculating = false;
+        });
+        _saveResult();
+        return;
+      }
+    } else if (!isToggle) {
+      _currentPrecision += precisionIncrement;
+    }
+
+    try {
+      // Run evaluation in an isolate to keep the UI thread responsive.
+      final (
+        SyntaxTree evaluatedTree,
+        String formattedResult,
+      ) = await runEvaluateIsolate(
+        _syntaxTree,
+        _currentPrecision,
+        _showAsDecimal,
+      );
+
+      _syntaxTree = evaluatedTree;
+
+      setState(() {
+        _resultText = formattedResult;
+        _expressionErrorText = null;
+
+        if (!reuseTree) {
+          _currentPrecision = 10;
+          if (saveToHistory) {
+            _appendHistoryEntry(tex, formattedResult);
+          }
+        }
+      });
+      _saveState();
+    } catch (error) {
+      setState(() {
+        _resultText = 'Error';
+        _expressionErrorText = 'Evaluation error.';
+      });
+      _saveResult();
+    } finally {
+      if (mounted && !reuseTree) {
+        setState(() {
+          _isCalculating = false;
+        });
+      }
+    }
+  }
+
+  /// Clears all history entries.
+  void _clearHistory() {
+    setState(_historyItems.clear);
+    _saveHistory();
+  }
+
+  /// Deletes a single history entry.
+  void _deleteHistoryEntry(HistoryEntry entry) {
+    setState(() {
+      _historyItems.remove(entry);
+    });
+    _saveHistory();
+  }
+
+  /// Restores a history entry expression into the editor.
+  void _reuseHistoryEntry(HistoryEntry entry) {
+    try {
+      final parsedExpression = CustomTeXParser(entry.expression).parse();
+      _expressionController.updateValue(parsedExpression);
+    } catch (_) {
+      _clearExpression();
+      _expressionController.addLeaf(entry.expression);
+    }
+    _expressionFocusNode.requestFocus();
+  }
+
+  bool _appendHistoryEntry(String expression, String result) {
+    if (_historyItems.isNotEmpty &&
+        _historyItems.first.expression == expression &&
+        _historyItems.first.result == result) {
+      return false;
+    }
+
+    _historyItems.insert(
+      0,
+      HistoryEntry(expression: expression, result: result),
+    );
+
+    if (_historyItems.length > CalculatorPageConstants.maxHistoryItems) {
+      _historyItems.removeRange(
+        CalculatorPageConstants.maxHistoryItems,
+        _historyItems.length,
+      );
+    }
+    return true;
+  }
+}
