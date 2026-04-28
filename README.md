@@ -16,11 +16,6 @@ Jednoduchá multiplatformní kalkulačka s výsledky s neomezenou přesností, v
 - Podpora desktopových platforem
 - Moderne navržené UI
 
-## Screenshoty
-
-![Screenshot 1](src/assets/screenshots/screenshot_empty.png)
-![Screenshot 2](src/assets/screenshots/screenshot_equation.png)
-
 ## Jak začít
 1. Stahněte repozitář a otevřete terminál v zložce kde se nachází.
 
@@ -33,13 +28,13 @@ cd ./IVS-PROJEKT-2/src
 ```bash
 make all && make run
 ```
+
 ### Požadavky
 
 Ujistěte se, že máte nainstalováno:
 
 - [Flutter](https://docs.flutter.dev/get-started/install)
 - [Dart](https://dart.dev/get-dart) (obvykle je součástí Flutteru)
-- Flutter s podporou desktopových platforem
 - Pro balení pro Linux: build nástroje pro Debian/Ubuntu
 - Pro buildy pro Windows: povolenou podporu desktopu ve Flutteru
 
@@ -48,6 +43,11 @@ Zkontrolujte své nastavení:
 ```bash
 flutter doctor
 ```
+
+## Screenshoty
+
+![Screenshot 1](src/assets/screenshots/screenshot_empty.png)
+![Screenshot 2](src/assets/screenshots/screenshot_equation.png)
 
 Prostredi
 ---------
