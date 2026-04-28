@@ -26,6 +26,9 @@ install:
 	flutter pub get -C packages/stddev
 	flutter pub get -C packages/syntax_tree
 
+build: install
+    flutter compile exe lib/main.dart -o build/bin/creal
+
 test: install FORCE
 	flutter analyze
 	flutter test
