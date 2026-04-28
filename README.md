@@ -65,7 +65,7 @@ Windows 64bit
 Autori
 ------
 
-Název týmu
+[object Object]
 - xburesd00 David Alois Bureš 
 - xkostkj00 Jan Kostka
 - xpollal00 Lukáš Pollák 
