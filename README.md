@@ -4,8 +4,8 @@
 Jednoduchá multiplatformní kalkulačka s výsledky s neomezenou přesností, vytvořená ve Flutteru a balená pro Linux (`.deb`) a Windows.
 
 ![Flutter](https://img.shields.io/badge/Flutter-Framework-blue)
-![Platforma](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-green)
-![Licence](https://img.shields.io/badge/License-MIT-yellow)
+![Platforma](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-orange)
+![Licence](https://img.shields.io/badge/License-GPL%202.0-green)
 
 ## Funkce
 
@@ -73,4 +73,4 @@ Název týmu
 Licence
 -------
 
-Tento program je poskytovan...
+Tento program je poskytovan pod licencí GNU General Public License v2.0. Více informací naleznete v souboru [LICENSE](LICENSE.md).
