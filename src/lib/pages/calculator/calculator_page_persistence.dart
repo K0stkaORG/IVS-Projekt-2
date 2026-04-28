@@ -6,6 +6,7 @@ part of 'calculator_page.dart';
 /// view preferences from shared preferences.
 mixin _CalculatorPagePersistence on _CalculatorPageStateBase {
   /// Restores history, result, and compact view preferences.
+  @override
   Future<void> _loadPersistedState() async {
     final prefs = await SharedPreferences.getInstance();
     final rawJson = prefs.getString(CalculatorPageConstants.historyStorageKey);
@@ -57,11 +58,13 @@ mixin _CalculatorPagePersistence on _CalculatorPageStateBase {
   }
 
   /// Saves history and result state together.
+  @override
   Future<void> _saveState() async {
     await Future.wait([_saveHistory(), _saveResult()]);
   }
 
   /// Persists the current history list.
+  @override
   Future<void> _saveHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(
@@ -71,6 +74,7 @@ mixin _CalculatorPagePersistence on _CalculatorPageStateBase {
   }
 
   /// Persists the current result text.
+  @override
   Future<void> _saveResult() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(

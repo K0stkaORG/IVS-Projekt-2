@@ -17,6 +17,8 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
   bool _showAsDecimal = false;
   int _currentPrecision = 10;
   Timer? _previewDebounceTimer;
+  CancellableEvaluationTask? _activeEvaluationTask;
+  int _evaluationGeneration = 0;
 
   // Syntax tree is reused for precision updates.
   SyntaxTree _syntaxTree = SyntaxTree();
@@ -37,6 +39,7 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
   @override
   void dispose() {
     _previewDebounceTimer?.cancel();
+    _cancelActiveEvaluation();
     _expressionController.dispose();
     _expressionFocusNode.dispose();
     super.dispose();
@@ -44,6 +47,9 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
 
   /// Handles expression edits and schedules a preview evaluation.
   void _handleExpressionChanged() {
+    _evaluationGeneration++;
+    _cancelActiveEvaluation();
+
     final String tex = _expressionController.currentEditingValue(
       placeholderWhenEmpty: false,
     );
@@ -154,6 +160,9 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
     bool saveToHistory = false,
     int precisionIncrement = 10,
   }) async {
+    final int requestGeneration = ++_evaluationGeneration;
+    _cancelActiveEvaluation();
+
     if (!reuseTree) {
       // Only show the calculating indicator for fresh evaluations.
       setState(() {
@@ -199,14 +208,23 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
 
     try {
       // Run evaluation in an isolate to keep the UI thread responsive.
+      final CancellableEvaluationTask evaluationTask =
+          await CancellableEvaluationTask.start(
+            _syntaxTree,
+            _currentPrecision,
+            _showAsDecimal,
+          );
+      _activeEvaluationTask = evaluationTask;
+
       final (
         SyntaxTree evaluatedTree,
         String formattedResult,
-      ) = await runEvaluateIsolate(
-        _syntaxTree,
-        _currentPrecision,
-        _showAsDecimal,
-      );
+      ) = await evaluationTask.result;
+
+      if (!mounted || requestGeneration != _evaluationGeneration) {
+        return;
+      }
+      _activeEvaluationTask = null;
 
       _syntaxTree = evaluatedTree;
 
@@ -222,19 +240,30 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
         }
       });
       _saveState();
+    } on CancelledEvaluationException {
+      return;
     } catch (error) {
+      if (!mounted || requestGeneration != _evaluationGeneration) {
+        return;
+      }
+      _activeEvaluationTask = null;
       setState(() {
         _resultText = 'Error';
         _expressionErrorText = 'Evaluation error.';
       });
       _saveResult();
     } finally {
-      if (mounted && !reuseTree) {
+      if (mounted && !reuseTree && requestGeneration == _evaluationGeneration) {
         setState(() {
           _isCalculating = false;
         });
       }
     }
+  }
+
+  void _cancelActiveEvaluation() {
+    _activeEvaluationTask?.cancel();
+    _activeEvaluationTask = null;
   }
 
   /// Clears all history entries.
