@@ -22,9 +22,17 @@ Jednoduchá multiplatformní kalkulačka s výsledky s neomezenou přesností, v
 ![Screenshot 2](src/assets/screenshots/screenshot_equation.png)
 
 ## Jak začít
+1. Stahněte repozitář a otevřete terminál v zložce kde se nachází.
 
-INSTRUKCE PRO SPUŠTĚNÍ A TESTOVÁNÍ APLIKACE
+2. Presunte se do kořenového adresáře projektu:
+```bash
+cd ./IVS-PROJEKT-2/src
+```
 
+3. Spusťte aplikaci:
+```bash
+make all && make run
+```
 ### Požadavky
 
 Ujistěte se, že máte nainstalováno:
