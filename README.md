@@ -34,7 +34,7 @@ flutter doctor
 ## Jak začít
 
 ### Běžná verze
-1. Stahněte instalační balíček pro vaši platformu z [releases]
+1. Stahněte instalační balíček pro vaši platformu z [releases](https://github.com/K0stkaORG/IVS-Projekt-2/releases)
 2. Nainstalujte aplikaci podle pokynů pro vaši platformu.
 3. Spusťte aplikaci a začněte používat.
 
