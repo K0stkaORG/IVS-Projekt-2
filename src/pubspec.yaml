@@ -42,7 +42,7 @@ dependencies:
   math_keyboard:
     git:
       url: https://github.com/lpollak06/math_keyboard.git
-      ref: 0b1b338b31125569828dc42560c4883077c68f70
+      ref: 6155cb0d844d8bc52c6c0eb8c6aa1487e9449525
       path: math_keyboard
     # path: ../../math_keyboard/math_keyboard
   math_expressions: ^2.7.0
