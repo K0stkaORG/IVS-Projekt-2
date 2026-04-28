@@ -71,6 +71,8 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
   static const double _resultPanelHeight = 112;
 
   late final ScrollController _expressionScrollController = ScrollController();
+  late final CalculatorResultViewportController _resultViewportController =
+      CalculatorResultViewportController();
 
   bool _hasExpression = false;
   bool _isFocused = false;
@@ -348,9 +350,11 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
         offset: _hasResult ? Offset.zero : const Offset(0, 0.08),
         child: CalculatorResultPanel(
           resultText: widget.resultText,
+          resultViewportController: _resultViewportController,
           onIncreasePrecisionRequested: widget.onIncreasePrecisionRequested,
           onToggleFractionRequested: widget.onToggleFractionRequested,
           resultViewport: CalculatorResultViewport(
+            controller: _resultViewportController,
             resultText: widget.resultText,
             isFocused: _isFocused,
             isCalculating: widget.isCalculating,

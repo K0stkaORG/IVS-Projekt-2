@@ -4,6 +4,41 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+/// Controller used to drive result viewport navigation actions.
+class CalculatorResultViewportController extends ChangeNotifier {
+  VoidCallback? _jumpToMostSignificantDigitAction;
+  bool _canJumpToMostSignificantDigit = false;
+
+  /// Whether jumping to the leftmost visible overflow digit is currently possible.
+  bool get canJumpToMostSignificantDigit => _canJumpToMostSignificantDigit;
+
+  void _attachJumpAction(VoidCallback action) {
+    _jumpToMostSignificantDigitAction = action;
+  }
+
+  void _detachJumpAction(VoidCallback action) {
+    if (identical(_jumpToMostSignificantDigitAction, action)) {
+      _jumpToMostSignificantDigitAction = null;
+    }
+  }
+
+  void _setCanJumpToMostSignificantDigit(bool value) {
+    if (_canJumpToMostSignificantDigit == value) {
+      return;
+    }
+    _canJumpToMostSignificantDigit = value;
+    notifyListeners();
+  }
+
+  /// Scrolls the viewport to the most significant (leftmost) digit.
+  void jumpToMostSignificantDigit() {
+    if (!_canJumpToMostSignificantDigit) {
+      return;
+    }
+    _jumpToMostSignificantDigitAction?.call();
+  }
+}
+
 /// Scrollable result viewport with digit indicators and precision prefetch hooks.
 ///
 /// This widget renders a horizontally scrollable result string and exposes
@@ -16,6 +51,7 @@ class CalculatorResultViewport extends StatefulWidget {
     super.key,
     required this.resultText,
     required this.isFocused,
+    required this.controller,
     this.isCalculating = false,
     this.onAutoIncreasePrecisionRequested,
   });
@@ -25,6 +61,9 @@ class CalculatorResultViewport extends StatefulWidget {
 
   /// Whether the parent display is focused.
   final bool isFocused;
+
+  /// Controller for external viewport navigation actions.
+  final CalculatorResultViewportController controller;
 
   /// Whether the result is currently being calculated.
   final bool isCalculating;
@@ -63,6 +102,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   @override
   void initState() {
     super.initState();
+    widget.controller._attachJumpAction(_jumpResultToMostSignificantDigit);
   }
 
   void _setPrefetching(bool value) {
@@ -98,6 +138,13 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   @override
   void didUpdateWidget(covariant CalculatorResultViewport oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller._detachJumpAction(_jumpResultToMostSignificantDigit);
+      widget.controller._attachJumpAction(_jumpResultToMostSignificantDigit);
+      widget.controller._setCanJumpToMostSignificantDigit(
+        _showLeftOverflowIndicator,
+      );
+    }
 
     if (oldWidget.isCalculating != widget.isCalculating) {
       _updateSpinnerVisibility(widget.isCalculating);
@@ -231,6 +278,16 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
     _resultScrollController.jumpTo(0);
   }
 
+  void _jumpResultToMostSignificantDigit() {
+    if (!_resultScrollController.hasClients) {
+      return;
+    }
+    final double leftmostOffset = _snapResultOffset(
+      _resultScrollController.position.maxScrollExtent,
+    );
+    _scrollResultTo(leftmostOffset, animated: true);
+  }
+
   void _handleResultScroll() {
     if (!_resultScrollController.hasClients) {
       return;
@@ -246,6 +303,9 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
         _showLeftOverflowIndicator = shouldShowLeftOverflowIndicator;
       });
     }
+    widget.controller._setCanJumpToMostSignificantDigit(
+      shouldShowLeftOverflowIndicator,
+    );
   }
 
   void _maybePrefetchPrecision(
@@ -452,6 +512,8 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   void dispose() {
     _resultSnapDebounce?.cancel();
     _spinnerTimer?.cancel();
+    widget.controller._detachJumpAction(_jumpResultToMostSignificantDigit);
+    widget.controller._setCanJumpToMostSignificantDigit(false);
     _resultScrollController
       ..removeListener(_handleResultScroll)
       ..dispose();

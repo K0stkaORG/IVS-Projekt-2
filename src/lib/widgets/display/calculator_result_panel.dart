@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'calculator_result_viewport.dart';
+
 /// Result panel with action buttons and a custom result viewport.
 ///
 /// This widget is intended to be used by the calculator display and delegates
@@ -14,6 +16,7 @@ class CalculatorResultPanel extends StatelessWidget {
     super.key,
     required this.resultText,
     required this.resultViewport,
+    required this.resultViewportController,
     this.onIncreasePrecisionRequested,
     this.onToggleFractionRequested,
   });
@@ -23,6 +26,9 @@ class CalculatorResultPanel extends StatelessWidget {
 
   /// Viewport widget responsible for rendering the result contents.
   final Widget resultViewport;
+
+  /// Controller used for external viewport navigation actions.
+  final CalculatorResultViewportController resultViewportController;
 
   /// Callback invoked when the precision button is pressed.
   final VoidCallback? onIncreasePrecisionRequested;
@@ -74,6 +80,23 @@ class CalculatorResultPanel extends StatelessWidget {
               BlendMode.srcIn,
             ),
           ),
+        ),
+        const SizedBox(width: 8),
+        AnimatedBuilder(
+          animation: resultViewportController,
+          builder: (context, _) {
+            final bool canJump =
+                resultViewportController.canJumpToMostSignificantDigit;
+            return _ActionButton(
+              tooltip: canJump
+                  ? 'Jump to most significant digit'
+                  : 'No left overflow to jump to',
+              onPressed: canJump
+                  ? resultViewportController.jumpToMostSignificantDigit
+                  : null,
+              child: const Icon(Icons.first_page),
+            );
+          },
         ),
         const SizedBox(width: 12),
         Expanded(child: resultViewport),
