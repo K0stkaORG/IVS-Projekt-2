@@ -98,6 +98,14 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
       return;
     }
 
+    if (text == r'\cdot 10^') {
+      _expressionController.addLeaf(r'\cdot');
+      _expressionController.addLeaf('1');
+      _expressionController.addLeaf('0');
+      _expressionController.addFunction('^', [TeXArg.braces]);
+      return;
+    }
+
     if (text == '^') {
       _expressionController.addFunction('^', [TeXArg.braces]);
       return;
@@ -112,15 +120,7 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
     }
 
     // Functions that should add parentheses automatically.
-    if (const [
-      r'\sin',
-      r'\cos',
-      r'\tan',
-      r'\ln',
-      r'\sin^{-1}',
-      r'\cos^{-1}',
-      r'\tan^{-1}',
-    ].contains(text)) {
+    if (const [r'\ln'].contains(text)) {
       _expressionController.addFunction(text, [TeXArg.parentheses]);
       return;
     }
