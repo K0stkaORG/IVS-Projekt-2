@@ -18,7 +18,8 @@ Jednoduchá multiplatformní kalkulačka s výsledky s neomezenou přesností, v
 
 ## Screenshoty
 
-ADD SCREENSHOTS
+![Screenshot 1](src/assets/screenshots/screenshot_empty.png)
+![Screenshot 2](src/assets/screenshots/screenshot_equation.png)
 
 ## Jak začít
 
