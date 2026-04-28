@@ -16,20 +16,7 @@ Jednoduchá multiplatformní kalkulačka s výsledky s neomezenou přesností, v
 - Podpora desktopových platforem
 - Moderne navržené UI
 
-## Jak začít
-1. Stahněte repozitář a otevřete terminál v zložce kde se nachází.
-
-2. Presunte se do kořenového adresáře projektu:
-```bash
-cd ./IVS-PROJEKT-2/src
-```
-
-3. Spusťte aplikaci:
-```bash
-make all && make run
-```
-
-### Požadavky
+## Požadavky
 
 Ujistěte se, že máte nainstalováno:
 
@@ -42,6 +29,26 @@ Zkontrolujte své nastavení:
 
 ```bash
 flutter doctor
+```
+
+## Jak začít
+
+### Běžná verze
+1. Stahněte instalační balíček pro vaši platformu z [releases]
+2. Nainstalujte aplikaci podle pokynů pro vaši platformu.
+3. Spusťte aplikaci a začněte používat.
+
+### Debug verze
+1. Stahněte repozitář a otevřete terminál v zložce kde se nachází.
+
+2. Presunte se do kořenového adresáře projektu:
+```bash
+cd ./IVS-PROJEKT-2/src
+```
+
+3. Spusťte aplikaci:
+```bash
+make all && make run
 ```
 
 ## Screenshoty
