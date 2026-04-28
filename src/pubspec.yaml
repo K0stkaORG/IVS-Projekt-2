@@ -47,7 +47,6 @@ dependencies:
     # path: ../../math_keyboard/math_keyboard
   math_expressions: ^2.7.0
   shared_preferences: ^2.5.5
-  google_fonts: ^8.0.2
   flutter_svg: ^2.2.4
 
 dev_dependencies:
@@ -76,6 +75,17 @@ flutter:
     - assets/logocat/
     - assets/title/
     - assets/icons/
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-VariableFont_wght.ttf
+        - asset: assets/fonts/Nunito-Italic-VariableFont_wght.ttf
+          style: italic
+    - family: CascadiaMono
+      fonts:
+        - asset: assets/fonts/CascadiaMono-VariableFont_wght.ttf
+        - asset: assets/fonts/CascadiaMono-Italic-VariableFont_wght.ttf
+          style: italic
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

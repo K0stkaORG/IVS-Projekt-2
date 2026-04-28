@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Scrollable result viewport with digit indicators and precision prefetch hooks.
 ///
@@ -160,13 +159,15 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   }
 
   TextStyle _resultTextStyle(BuildContext context) {
-    return GoogleFonts.cascadiaMono(
-      textStyle:
-          Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold) ??
-          const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-    );
+    return Theme.of(context).textTheme.headlineMedium?.copyWith(
+          fontFamily: 'CascadiaMono',
+          fontWeight: FontWeight.bold,
+        ) ??
+        const TextStyle(
+          fontSize: 28,
+          fontFamily: 'CascadiaMono',
+          fontWeight: FontWeight.bold,
+        );
   }
 
   double _resultCharacterStep(BuildContext context) {
