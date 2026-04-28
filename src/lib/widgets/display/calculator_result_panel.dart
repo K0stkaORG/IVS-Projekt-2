@@ -45,7 +45,9 @@ class CalculatorResultPanel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         _ActionButton(
-          tooltip: 'Increase precision',
+          tooltip: onIncreasePrecisionRequested == null
+              ? 'The result is precise'
+              : 'Increase precision',
           onPressed: onIncreasePrecisionRequested,
           child: SvgPicture.asset(
             'assets/icons/AddPrecisionIcon.svg',
@@ -59,7 +61,9 @@ class CalculatorResultPanel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         _ActionButton(
-          tooltip: 'Toggle fraction / decimal',
+          tooltip: onToggleFractionRequested == null
+              ? 'Result is not fractional'
+              : 'Toggle fraction / decimal',
           onPressed: onToggleFractionRequested,
           child: SvgPicture.asset(
             'assets/icons/SwitchIcon.svg',
