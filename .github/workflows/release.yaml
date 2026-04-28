@@ -1,0 +1,87 @@
+name: Build Release
+
+on:
+    push:
+        tags:
+            - "v*"
+
+jobs:
+    build:
+        name: Build ${{ matrix.platform }} release
+        runs-on: ${{ matrix.runner-labels }}
+        strategy:
+            matrix:
+                include:
+                    - platform: linux
+                      runner-labels: [self-hosted, linux]
+                      build-cmd: fastforge package --platform linux --targets deb
+                    - platform: windows
+                      runner-labels: [self-hosted, windows]
+                      build-cmd: fastforge package --platform windows --targets exe,msix
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Flutter (stable)
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: false
+
+            - name: Allow Flutter SDK git directory
+              run: git config --global --add safe.directory "$FLUTTER_ROOT"
+
+            - name: Cache pub-cache
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      ${{ env.PUB_CACHE || '~/.pub-cache' }}
+                      ${{ env.LOCALAPPDATA }}\Pub\Cache
+                  key: ${{ runner.os }}-pub-cache-${{ hashFiles('**/pubspec.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-pub-cache-
+
+            - name: Install Dependencies
+              run: flutter pub get
+
+            - name: Activate Fastforge
+              run: dart pub global activate fastforge
+
+            - name: Run Fastforge Build
+              shell: bash
+              run: |
+                  export PATH="$PATH":"$HOME/.pub-cache/bin":"$LOCALAPPDATA/Pub/Cache/bin"
+                  ${{ matrix.build-cmd }}
+
+            - name: Upload Build Artifacts
+              uses: actions/upload-artifact@v4
+              with:
+                  name: build-artifacts-${{ matrix.platform }}
+                  path: |
+                      build/**/*.deb
+                      build/**/*.exe
+                      build/**/*.msix
+
+    release:
+        name: Create GitHub Release
+        needs: build
+        runs-on: [self-hosted, linux]
+        permissions:
+            contents: write
+
+        steps:
+            - name: Download all artifacts
+              uses: actions/download-artifact@v4
+              with:
+                  path: release-assets
+                  merge-multiple: true
+
+            - name: Create Release
+              uses: ncipollo/release-action@v1
+              with:
+                  tag: ${{ github.ref_name }}
+                  name: C-Real ${{ github.ref_name }}
+                  artifacts: "release-assets/**/*"
+                  generateReleaseNotes: true
+                  token: ${{ secrets.GITHUB_TOKEN }}
