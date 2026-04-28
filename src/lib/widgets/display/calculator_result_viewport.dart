@@ -437,7 +437,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
 
     final int decimalDigits = _decimalDigitCount(value);
     if (decimalDigits == 0) {
-      return 'Integer result';
+      return 'Precise result';
     }
 
     final int? currentDigit = _currentDecimalDigitIndex(context, value);
@@ -445,7 +445,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
       return 'Viewing integer part';
     }
 
-    return 'Viewing calculated digit $currentDigit of $decimalDigits';
+    return '$currentDigit/$decimalDigits';
   }
 
   @override
