@@ -26,9 +26,6 @@ install:
 	flutter pub get -C packages/stddev
 	flutter pub get -C packages/syntax_tree
 
-build: install
-	flutter compile exe lib/main.dart -o build/bin/creal
-
 test: install FORCE
 	flutter analyze
 	flutter test
@@ -75,15 +72,28 @@ guard-%:
 		exit 1; \
 	fi
 
-release: guard-PLATFORM
-	@if [ "$(PLATFORM)" = "windows" ]; then \
-		fastforge package --platform windows --targets exe,msix; \
-	elif [ "$(PLATFORM)" = "linux" ]; then \
-		fastforge package --platform linux --targets deb; \
-	else \
-		echo "make release PLATFORM=windows"; \
-		echo "make release PLATFORM=linux"; \
-		exit 1; \
-	fi
+release:
+ifeq ($(PLATFORM),windows)
+	fastforge package --platform windows --targets exe,msix
+else ifeq ($(PLATFORM),linux)
+	fastforge package --platform linux --targets deb
+else
+	@echo Invalid PLATFORM: $(PLATFORM)
+	@echo Use: make release PLATFORM=windows
+	@echo Use: make release PLATFORM=linux
+	@exit 1
+endif
+
+build: install stddev
+ifeq ($(PLATFORM),windows)
+	flutter build windows --release
+else ifeq ($(PLATFORM),linux)
+	fastforge package --platform linux --targets deb
+else
+	@echo Invalid PLATFORM: $(PLATFORM)
+	@echo Use: make build PLATFORM=windows
+	@echo Use: make build PLATFORM=linux
+	@exit 1
+endif
 
 FORCE:
