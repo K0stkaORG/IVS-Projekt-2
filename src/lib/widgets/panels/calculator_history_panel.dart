@@ -1,5 +1,6 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
 
 import '../../models/history_entry.dart';
 
@@ -67,54 +68,114 @@ class CalculatorHistoryPanel extends StatelessWidget {
                         ),
                       ),
                     )
-                  : ListView.separated(
-                      itemCount: historyItems.length,
-                      separatorBuilder: (context, index) =>
-                          const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final HistoryEntry item = historyItems[index];
+                  : Material(
+                      type: MaterialType.transparency,
+                      clipBehavior: Clip.hardEdge,
+                      child: ListView.separated(
+                        itemCount: historyItems.length,
+                        separatorBuilder: (context, index) =>
+                            const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final HistoryEntry item = historyItems[index];
 
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                            vertical: 4.0,
-                          ),
-                          leading: const Icon(Icons.history),
-                          title: Text(
-                            item.expression,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            '= ${item.result}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8.0,
+                              vertical: 8.0,
+                            ),
+                            minVerticalPadding: 8,
+                            leading: const Icon(Icons.history),
+                            title: ClipRect(
+                              child: SizedBox(
+                                height: 24,
+                                width: double.infinity,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Math.tex(
+                                    item.expression,
+                                    mathStyle: MathStyle.text,
+                                    textStyle: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w500),
+                                    onErrorFallback: (_) => Text(
+                                      item.expression,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 ),
-                          ),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                onPressed: () => onReuseEntry(item),
-                                icon: const Icon(Icons.north_west),
-                                tooltip: 'Reuse expression',
                               ),
-                              IconButton(
-                                onPressed: () => onDeleteEntry(item),
-                                icon: const Icon(Icons.delete_outline),
-                                tooltip: 'Delete entry',
+                            ),
+                            subtitle: Text(
+                              '= ${item.result}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                            trailing: SizedBox(
+                              height: 36,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ClipOval(
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: Tooltip(
+                                        message: 'Reuse expression',
+                                        child: InkResponse(
+                                          onTap: () => onReuseEntry(item),
+                                          containedInkWell: true,
+                                          highlightShape: BoxShape.circle,
+                                          radius: 16,
+                                          child: const SizedBox(
+                                            width: 32,
+                                            height: 32,
+                                            child: Icon(
+                                              Icons.north_west,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  ClipOval(
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: Tooltip(
+                                        message: 'Delete entry',
+                                        child: InkResponse(
+                                          onTap: () => onDeleteEntry(item),
+                                          containedInkWell: true,
+                                          highlightShape: BoxShape.circle,
+                                          radius: 16,
+                                          child: const SizedBox(
+                                            width: 32,
+                                            height: 32,
+                                            child: Icon(
+                                              Icons.delete_outline,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          onTap: () => onReuseEntry(item),
-                        );
-                      },
+                            ),
+                            onTap: () => onReuseEntry(item),
+                          );
+                        },
+                      ),
                     ),
             ),
           ].column(crossAxisAlignment: CrossAxisAlignment.start),

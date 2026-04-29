@@ -445,6 +445,9 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
           duration: _resultAnimationDuration,
           switchInCurve: _deceleratedCurve,
           switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (currentChild, previousChildren) {
+            return currentChild ?? const SizedBox.shrink();
+          },
           transitionBuilder: (child, animation) {
             final Animation<Offset> slide = Tween<Offset>(
               begin: const Offset(0, 0.12),

@@ -537,7 +537,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
 
   String _digitIndicatorText(BuildContext context, String value) {
     if (value.trimLeft().startsWith('Error')) {
-      return 'No digit position available';
+      return '';
     }
 
     final int decimalDigits = _decimalDigitCount(value);
@@ -550,7 +550,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
       return 'Viewing integer part';
     }
 
-    return '$currentDigit+2/$decimalDigits';
+    return '$currentDigit/$decimalDigits';
   }
 
   @override

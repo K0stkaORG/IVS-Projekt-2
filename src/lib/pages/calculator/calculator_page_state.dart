@@ -308,11 +308,32 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
     try {
       final parsedExpression = CustomTeXParser(entry.expression).parse();
       _expressionController.updateValue(parsedExpression);
+      _restorePiLeaves(_expressionController.root);
     } catch (_) {
       _clearExpression();
       _expressionController.addLeaf(entry.expression);
     }
     _expressionFocusNode.requestFocus();
+  }
+
+  /// Rewrites variable-like `pi` leaves to the keyboard constant token.
+  bool _restorePiLeaves(TeXNode node) {
+    bool updated = false;
+    for (int i = 0; i < node.children.length; i++) {
+      final TeX child = node.children[i];
+      if (child is TeXLeaf &&
+          (child.expression == 'pi' || child.expression == '{pi}')) {
+        node.children[i] = const TeXLeaf(r'{\pi}');
+        updated = true;
+        continue;
+      }
+      if (child is TeXFunction) {
+        for (final TeXNode argNode in child.argNodes) {
+          updated = _restorePiLeaves(argNode) || updated;
+        }
+      }
+    }
+    return updated;
   }
 
   bool _appendHistoryEntry(String expression, String result) {
