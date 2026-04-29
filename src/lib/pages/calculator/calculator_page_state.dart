@@ -131,6 +131,12 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
       return;
     }
 
+    if (text == '^2') {
+      _expressionController.addFunction('^', [TeXArg.braces]);
+      _expressionController.addLeaf('2');
+      return;
+    }
+
     if (text == r'\log_') {
       _expressionController.addFunction(r'\log_', [
         TeXArg.braces,
@@ -141,6 +147,11 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
 
     // Functions that should add parentheses automatically.
     if (const [r'\ln'].contains(text)) {
+      _expressionController.addFunction(text, [TeXArg.parentheses]);
+      return;
+    }
+
+    if (const [r'\log_'].contains(text)) {
       _expressionController.addFunction(text, [TeXArg.parentheses]);
       return;
     }
@@ -202,12 +213,6 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
       _showAsDecimal = false;
 
       if (tex.trim().isEmpty) {
-        setState(() {
-          _resultText = 'Error: Enter an expression.';
-          _expressionErrorText = null;
-          _isCalculating = false;
-        });
-        _saveResult();
         return;
       }
 

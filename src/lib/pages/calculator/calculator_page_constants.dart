@@ -63,7 +63,7 @@ class CalculatorFunctionRows {
       FunctionButtonData(label: 'ln(x)', insertion: r'\ln'),
     ],
     [
-      FunctionButtonData(label: 'x²', insertion: '^{2}'),
+      FunctionButtonData(label: 'x²', insertion: '^2'),
       FunctionButtonData(label: 'xʸ', insertion: '^'),
       FunctionButtonData(label: '×10ˣ', insertion: r'\cdot 10^'),
       FunctionButtonData(label: '√x', insertion: r'\sqrt{'),
