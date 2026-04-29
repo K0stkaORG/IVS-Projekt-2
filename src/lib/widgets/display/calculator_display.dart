@@ -330,30 +330,60 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
         duration: _contentAnimationDuration,
         curve: Curves.easeOutBack,
         scale: emphasized ? 1 : 0.92,
-        child: FilledButton(
-          onPressed: widget.onSubmitRequested,
-          style: FilledButton.styleFrom(
-            backgroundColor: emphasized
-                ? scheme.primary
-                : scheme.primary.withValues(alpha: 0.82),
-            foregroundColor: scheme.onPrimary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+        child: SizedBox.square(
+          dimension: 72,
+          child: FilledButton(
+            onPressed: widget.onSubmitRequested,
+            style: FilledButton.styleFrom(
+              backgroundColor: emphasized
+                  ? scheme.primary
+                  : scheme.primary.withValues(alpha: 0.82),
+              foregroundColor: scheme.onPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: EdgeInsets.zero,
+              elevation: emphasized ? 4 : 0,
             ),
-            padding: const EdgeInsets.all(24),
-            elevation: emphasized ? 4 : 0,
-          ),
-          child: AnimatedDefaultTextStyle(
-            duration: _contentAnimationDuration,
-            curve: _emphasizedCurve,
-            style: TextStyle(
-              fontSize: emphasized ? 30 : 28,
-              fontWeight: FontWeight.bold,
-              color: scheme.onPrimary,
+            child: AnimatedDefaultTextStyle(
+              duration: _contentAnimationDuration,
+              curve: _emphasizedCurve,
+              style: TextStyle(
+                fontSize: emphasized ? 30 : 28,
+                fontWeight: FontWeight.bold,
+                color: scheme.onPrimary,
+                height: 1,
+              ),
+              child: Center(child: _buildEqualsGlyph(color: scheme.onPrimary)),
             ),
-            child: const Text('='),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildEqualsBar(Color color) {
+    return Container(
+      width: 26,
+      height: 4,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(99),
+      ),
+    );
+  }
+
+  Widget _buildEqualsGlyph({required Color color}) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _buildEqualsBar(color),
+          const SizedBox(height: 6),
+          _buildEqualsBar(color),
+        ],
       ),
     );
   }
