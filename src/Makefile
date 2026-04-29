@@ -89,7 +89,8 @@ ifeq ($(PLATFORM),windows)
 	flutter build windows --release
 	cmd /C "move /Y .\packages\stddev\bin\stddev.exe .\build\windows\x64\runner\Release"
 else ifeq ($(PLATFORM),linux)
-	fastforge package --platform linux --targets deb
+	flutter build linux --release
+	mv ./packages/stddev/bin/stddev ./build/linux/x64/release/bundle
 else
 	@echo Invalid PLATFORM: $(PLATFORM)
 	@echo Use: make build PLATFORM=windows
