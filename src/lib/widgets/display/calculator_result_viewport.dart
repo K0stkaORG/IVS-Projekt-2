@@ -94,6 +94,8 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   bool _showSpinner = false;
   bool _isPrefetching = false;
   bool _preserveScrollOnUpdate = false;
+  int _fixedLeadingPadding = 0;
+  bool _shouldRecalculatePadding = true;
 
   bool get _hasResult => widget.resultText.trim().isNotEmpty;
   String get _effectiveResult =>
@@ -152,6 +154,9 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
 
     if (oldWidget.resultText != widget.resultText) {
       _setPrefetching(false);
+      if (!_preserveScrollOnUpdate) {
+        _shouldRecalculatePadding = true;
+      }
       _preserveAndRestoreScroll(oldWidget.resultText);
     }
   }
@@ -227,6 +232,44 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
     )..layout();
 
     return painter.width;
+  }
+
+  String _buildPaddedResult(
+    BuildContext context,
+    String value,
+    double availableWidth,
+  ) {
+    if (availableWidth <= 0) {
+      return value;
+    }
+
+    final double step = _resultCharacterStep(context);
+    if (step <= 0) {
+      return value;
+    }
+
+    final int availableCharacters = (availableWidth / step).floor();
+    final int paddingCharacters = _shouldRecalculatePadding
+        ? math.max(0, availableCharacters - value.length)
+        : _fixedLeadingPadding;
+
+    if (_shouldRecalculatePadding) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _fixedLeadingPadding = paddingCharacters;
+          _shouldRecalculatePadding = false;
+        });
+      });
+    }
+
+    if (paddingCharacters == 0) {
+      return value;
+    }
+
+    return ''.padLeft(paddingCharacters) + value;
   }
 
   double _snapResultOffset(double targetOffset) {
@@ -505,7 +548,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
       return 'Viewing integer part';
     }
 
-    return '$currentDigit/$decimalDigits';
+    return '$currentDigit+2/$decimalDigits';
   }
 
   @override
@@ -577,54 +620,74 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
                             PointerDeviceKind.invertedStylus,
                           },
                         ),
-                        child: SingleChildScrollView(
-                          controller: _resultScrollController,
-                          scrollDirection: Axis.horizontal,
-                          reverse: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 12,
-                            ),
-                            child: AnimatedSwitcher(
-                              duration: _resultAnimationDuration,
-                              switchInCurve: _emphasizedCurve,
-                              switchOutCurve: Curves.easeInCubic,
-                              transitionBuilder: (child, animation) {
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: child,
-                                );
-                              },
-                              child: _showSpinner
-                                  ? const Padding(
-                                      key: ValueKey<String>('result-spinner'),
-                                      padding: EdgeInsets.only(right: 8.0),
-                                      child: SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            const double horizontalPadding = 18;
+                            final double availableWidth = math.max(
+                              0,
+                              constraints.maxWidth - (horizontalPadding * 2),
+                            );
+                            final String displayResult = _buildPaddedResult(
+                              context,
+                              effectiveResult,
+                              availableWidth,
+                            );
+
+                            return SingleChildScrollView(
+                              controller: _resultScrollController,
+                              scrollDirection: Axis.horizontal,
+                              reverse: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: horizontalPadding,
+                                  vertical: 12,
+                                ),
+                                child: AnimatedSwitcher(
+                                  duration: _resultAnimationDuration,
+                                  switchInCurve: _emphasizedCurve,
+                                  switchOutCurve: Curves.easeInCubic,
+                                  transitionBuilder: (child, animation) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: child,
+                                    );
+                                  },
+                                  child: _showSpinner
+                                      ? const Padding(
+                                          key: ValueKey<String>(
+                                            'result-spinner',
+                                          ),
+                                          padding: EdgeInsets.only(right: 8.0),
+                                          child: SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          displayResult,
+                                          key: const ValueKey<String>(
+                                            'result-text',
+                                          ),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: _resultTextStyle(context)
+                                              .copyWith(
+                                                color: _hasResult
+                                                    ? scheme.onSurface
+                                                    : scheme.onSurfaceVariant
+                                                          .withValues(
+                                                            alpha: 0.72,
+                                                          ),
+                                              ),
                                         ),
-                                      ),
-                                    )
-                                  : Text(
-                                      effectiveResult,
-                                      key: const ValueKey<String>(
-                                        'result-text',
-                                      ),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      style: _resultTextStyle(context).copyWith(
-                                        color: _hasResult
-                                            ? scheme.onSurface
-                                            : scheme.onSurfaceVariant
-                                                  .withValues(alpha: 0.72),
-                                      ),
-                                    ),
-                            ),
-                          ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),
