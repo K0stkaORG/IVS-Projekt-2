@@ -100,6 +100,8 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   bool get _hasResult => widget.resultText.trim().isNotEmpty;
   String get _effectiveResult =>
       widget.resultText.isEmpty ? '0' : widget.resultText;
+  bool get _isErrorResult =>
+      _hasResult && _effectiveResult.trimLeft().startsWith('Error');
 
   @override
   void initState() {
@@ -534,7 +536,7 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
   }
 
   String _digitIndicatorText(BuildContext context, String value) {
-    if (value == 'Error') {
+    if (value.trimLeft().startsWith('Error')) {
       return 'No digit position available';
     }
 
@@ -677,7 +679,9 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
                                           style: _resultTextStyle(context)
                                               .copyWith(
                                                 color: _hasResult
-                                                    ? scheme.onSurface
+                                                    ? (_isErrorResult
+                                                          ? scheme.error
+                                                          : scheme.onSurface)
                                                     : scheme.onSurfaceVariant
                                                           .withValues(
                                                             alpha: 0.72,

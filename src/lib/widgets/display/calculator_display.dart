@@ -297,8 +297,6 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
                                   isCollapsed: true,
-                                  errorText: widget.errorText,
-                                  helperText: widget.helperText,
                                   contentPadding: const EdgeInsets.symmetric(
                                     vertical: 8.0,
                                   ),

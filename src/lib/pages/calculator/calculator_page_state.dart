@@ -203,9 +203,11 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
 
       if (tex.trim().isEmpty) {
         setState(() {
-          _expressionErrorText = 'Enter an expression.';
+          _resultText = 'Error: Enter an expression.';
+          _expressionErrorText = null;
           _isCalculating = false;
         });
+        _saveResult();
         return;
       }
 
@@ -218,8 +220,8 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
         _cachedSyntaxTreeTeX = tex;
       } catch (error) {
         setState(() {
-          _resultText = 'Error';
-          _expressionErrorText = 'Invalid expression. Please check syntax.';
+          _resultText = 'Error: Invalid expression. Please check syntax.';
+          _expressionErrorText = null;
           _isCalculating = false;
         });
         _saveResult();
@@ -269,8 +271,8 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
       }
       _activeEvaluationTask = null;
       setState(() {
-        _resultText = 'Error';
-        _expressionErrorText = 'Evaluation error.';
+        _resultText = 'Error: Evaluation error.';
+        _expressionErrorText = null;
       });
       _saveResult();
     } finally {
