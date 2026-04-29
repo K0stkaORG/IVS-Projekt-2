@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 
+import '../../pages/calculator/calculator_page_constants.dart';
 import 'calculator_result_panel.dart';
 import 'calculator_result_viewport.dart';
 
@@ -466,7 +467,11 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                       color: scheme.outlineVariant,
                     ),
                     SizedBox(
-                      height: _resultPanelHeight,
+                      height:
+                          MediaQuery.of(context).size.width >=
+                              CalculatorPageConstants.splitLayoutWidth
+                          ? _resultPanelHeight
+                          : _resultPanelHeight + 68,
                       child: _buildResultPanel(context),
                     ),
                   ].column(),

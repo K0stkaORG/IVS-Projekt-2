@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../pages/calculator/calculator_page_constants.dart';
 import 'calculator_result_viewport.dart';
 
 /// Result panel with action buttons and a custom result viewport.
@@ -61,70 +62,84 @@ class CalculatorResultPanel extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool enableCopy = resultText.trim().isNotEmpty;
 
+    final bool useSplitLayout =
+        MediaQuery.of(context).size.width >=
+        CalculatorPageConstants.splitLayoutWidth;
+
+    final List<Widget> buttons = [
+      _ActionButton(
+        key: copyButtonKey,
+        tooltip: 'Copy result',
+        onPressed: enableCopy ? () => _copyResult(context, resultText) : null,
+        child: const Icon(Icons.copy),
+      ),
+      const SizedBox(width: 8),
+      _ActionButton(
+        key: increasePrecisionButtonKey,
+        tooltip: onIncreasePrecisionRequested == null
+            ? 'The result is precise'
+            : 'Increase precision',
+        onPressed: onIncreasePrecisionRequested,
+        child: SvgPicture.asset(
+          'assets/icons/AddPrecisionIcon.svg',
+          width: 32,
+          height: 32,
+          colorFilter: ColorFilter.mode(
+            scheme.onSecondaryContainer,
+            BlendMode.srcIn,
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      _ActionButton(
+        key: toggleFractionButtonKey,
+        tooltip: onToggleFractionRequested == null
+            ? 'Result is not fractional'
+            : 'Toggle fraction / decimal',
+        onPressed: onToggleFractionRequested,
+        child: SvgPicture.asset(
+          'assets/icons/SwitchIcon.svg',
+          width: 32,
+          height: 32,
+          colorFilter: ColorFilter.mode(
+            scheme.onSecondaryContainer,
+            BlendMode.srcIn,
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      AnimatedBuilder(
+        animation: resultViewportController,
+        builder: (context, _) {
+          final bool canJump =
+              resultViewportController.canJumpToMostSignificantDigit;
+          return _ActionButton(
+            key: jumpButtonKey,
+            tooltip: canJump
+                ? 'Jump to most significant digit'
+                : 'No left overflow to jump to',
+            onPressed: canJump
+                ? resultViewportController.jumpToMostSignificantDigit
+                : null,
+            child: const Icon(Icons.first_page),
+          );
+        },
+      ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-      child: [
-        _ActionButton(
-          key: copyButtonKey,
-          tooltip: 'Copy result',
-          onPressed: enableCopy ? () => _copyResult(context, resultText) : null,
-          child: const Icon(Icons.copy),
-        ),
-        const SizedBox(width: 8),
-        _ActionButton(
-          key: increasePrecisionButtonKey,
-          tooltip: onIncreasePrecisionRequested == null
-              ? 'The result is precise'
-              : 'Increase precision',
-          onPressed: onIncreasePrecisionRequested,
-          child: SvgPicture.asset(
-            'assets/icons/AddPrecisionIcon.svg',
-            width: 32,
-            height: 32,
-            colorFilter: ColorFilter.mode(
-              scheme.onSecondaryContainer,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        _ActionButton(
-          key: toggleFractionButtonKey,
-          tooltip: onToggleFractionRequested == null
-              ? 'Result is not fractional'
-              : 'Toggle fraction / decimal',
-          onPressed: onToggleFractionRequested,
-          child: SvgPicture.asset(
-            'assets/icons/SwitchIcon.svg',
-            width: 32,
-            height: 32,
-            colorFilter: ColorFilter.mode(
-              scheme.onSecondaryContainer,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        AnimatedBuilder(
-          animation: resultViewportController,
-          builder: (context, _) {
-            final bool canJump =
-                resultViewportController.canJumpToMostSignificantDigit;
-            return _ActionButton(
-              key: jumpButtonKey,
-              tooltip: canJump
-                  ? 'Jump to most significant digit'
-                  : 'No left overflow to jump to',
-              onPressed: canJump
-                  ? resultViewportController.jumpToMostSignificantDigit
-                  : null,
-              child: const Icon(Icons.first_page),
-            );
-          },
-        ),
-        const SizedBox(width: 12),
-        Expanded(key: resultViewportKey, child: resultViewport),
-      ].row(),
+      child: useSplitLayout
+          ? [
+              ...buttons,
+              const SizedBox(width: 12),
+              Expanded(key: resultViewportKey, child: resultViewport),
+            ].row()
+          : [
+              Expanded(key: resultViewportKey, child: resultViewport),
+              const SizedBox(height: 8),
+              buttons.row(mainAxisAlignment: MainAxisAlignment.center),
+            ].column(),
     );
   }
 

@@ -144,7 +144,7 @@ class _CalculatorPageState extends _CalculatorPageStateBase
                     CalculatorPageConstants.splitLayoutWidth;
                 final double expressionHeight = (constraints.maxHeight * 0.22)
                     .clamp(120.0, 180.0);
-                const double resultHeight = 96.0;
+                final double resultHeight = useSplitLayout ? 96.0 : 164.0;
 
                 return Padding(
                   padding: const EdgeInsets.all(12.0),
