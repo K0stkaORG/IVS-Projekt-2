@@ -28,14 +28,24 @@ part 'calculator_page_state.dart';
 part 'calculator_page_persistence.dart';
 part 'calculator_page_ui.dart';
 
+/// Callback used to update the app theme seed from brand title taps.
+typedef ThemeSeedChanged = void Function(Color color, {bool monochrome});
+
 /// Main calculator screen containing the expression field, result bar,
 /// history panel, function pad, and app menu.
 class CalculatorPage extends StatefulWidget {
   /// Creates the main calculator page.
-  const CalculatorPage({super.key, required this.title});
+  const CalculatorPage({
+    super.key,
+    required this.title,
+    required this.onThemeSeedChanged,
+  });
 
   /// Title displayed in the app bar and dialog metadata.
   final String title;
+
+  /// Receives updates for selected title letter theme seeds.
+  final ThemeSeedChanged onThemeSeedChanged;
 
   @override
   State<CalculatorPage> createState() => _CalculatorPageState();

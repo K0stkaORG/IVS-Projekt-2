@@ -15,7 +15,7 @@ class CalculatorPageConstants {
   static const String brandCatAsset = 'assets/logocat/logocat512.png';
 
   /// Brand title wordmark used in the app bar.
-  static const String brandTitleAsset = 'assets/title/title500.png';
+  static const String brandTitleAsset = 'assets/title/title.svg';
 
   /// Shared preferences key for persisted history.
   static const String historyStorageKey = 'calculator.history';

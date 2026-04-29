@@ -115,6 +115,7 @@ class _CalculatorPageState extends _CalculatorPageStateBase
         title: widget.title,
         titleAssetPath: CalculatorPageConstants.brandTitleAsset,
         logoAssetPath: CalculatorPageConstants.brandLogoAsset,
+        onThemeSeedSelected: widget.onThemeSeedChanged,
         onTutorialSelected: () => _tutorialCoordinator.start(
           context,
           onStart: _prepareTutorialExpression,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Actions available from the calculator app bar menu.
 enum AppMenuAction {
@@ -21,6 +22,7 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.titleAssetPath,
     required this.logoAssetPath,
+    required this.onThemeSeedSelected,
     required this.onTutorialSelected,
     required this.onAboutSelected,
     required this.onKeymapSelected,
@@ -37,6 +39,9 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Asset path for the brand logo used in the app bar leading slot.
   final String logoAssetPath;
+
+  /// Callback invoked when the user taps a title letter color.
+  final void Function(Color color, {bool monochrome}) onThemeSeedSelected;
 
   /// Callback invoked when the user selects the about menu action.
   final VoidCallback onAboutSelected;
@@ -78,12 +83,10 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
           ), // Match the logo's vertical offset and pull it closer horizontally
           child: Padding(
             padding: const EdgeInsets.only(right: _contentInset),
-            child: Image.asset(
-              titleAssetPath,
-              height: 60,
-              fit: BoxFit.contain,
-              alignment: Alignment.centerLeft,
-              errorBuilder: (_, _, _) => Text(title),
+            child: _InteractiveTitleWordmark(
+              assetPath: titleAssetPath,
+              onThemeSeedSelected: onThemeSeedSelected,
+              fallback: Text(title),
             ),
           ),
         ),
@@ -150,4 +153,97 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => const Size.fromHeight(_reservedHeight);
+}
+
+enum _TitleSeedSlot { c, dash, r, e, a, l }
+
+class _InteractiveTitleWordmark extends StatelessWidget {
+  const _InteractiveTitleWordmark({
+    required this.assetPath,
+    required this.onThemeSeedSelected,
+    required this.fallback,
+  });
+
+  final String assetPath;
+  final void Function(Color color, {bool monochrome}) onThemeSeedSelected;
+  final Widget fallback;
+
+  static const Map<_TitleSeedSlot, Color> _slotColors = {
+    _TitleSeedSlot.c: Color(0xFFF58EA1),
+    _TitleSeedSlot.r: Color(0xFFFFC99D),
+    _TitleSeedSlot.e: Color(0xFFFFF29D),
+    _TitleSeedSlot.a: Color(0xFFC4F4B7),
+    _TitleSeedSlot.l: Color(0xFFADD5FF),
+  };
+  static const double _wordmarkHeight = 60;
+  static const double _wordmarkAspectRatio = 2000 / 800;
+
+  @override
+  Widget build(BuildContext context) {
+    final double wordmarkWidth = _wordmarkHeight * _wordmarkAspectRatio;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        width: wordmarkWidth,
+        height: _wordmarkHeight,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SvgPicture.asset(
+              assetPath,
+              height: _wordmarkHeight,
+              fit: BoxFit.contain,
+              alignment: Alignment.centerLeft,
+              placeholderBuilder: (_) => fallback,
+            ),
+            ..._buildTapZones(wordmarkWidth),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildTapZones(double totalWidth) {
+    // Hit zones follow the original SVG viewBox spacing for C-R e a l.
+    const List<({double start, double end, _TitleSeedSlot slot})> zones = [
+      (start: 0.08, end: 0.27, slot: _TitleSeedSlot.c),
+      (start: 0.27, end: 0.39, slot: _TitleSeedSlot.dash),
+      (start: 0.39, end: 0.55, slot: _TitleSeedSlot.r),
+      (start: 0.55, end: 0.69, slot: _TitleSeedSlot.e),
+      (start: 0.69, end: 0.84, slot: _TitleSeedSlot.a),
+      (start: 0.84, end: 1.00, slot: _TitleSeedSlot.l),
+    ];
+
+    return zones
+        .map((zone) {
+          final double left = totalWidth * zone.start;
+          final double width = totalWidth * (zone.end - zone.start);
+          return Positioned(
+            left: left,
+            width: width,
+            top: 0,
+            bottom: 0,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  if (zone.slot == _TitleSeedSlot.dash) {
+                    onThemeSeedSelected(
+                      const Color(0xFF1A1A1A),
+                      monochrome: true,
+                    );
+                    return;
+                  }
+                  final Color? color = _slotColors[zone.slot];
+                  if (color != null) {
+                    onThemeSeedSelected(color);
+                  }
+                },
+              ),
+            ),
+          );
+        })
+        .toList(growable: false);
+  }
 }
