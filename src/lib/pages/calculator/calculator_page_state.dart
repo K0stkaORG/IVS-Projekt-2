@@ -20,6 +20,8 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
   String? _expressionErrorText;
   bool _isCalculating = false;
   bool _showAsDecimal = false;
+  bool _showLogoCat = false;
+  int _logoTapCount = 0;
   int _currentPrecision = 10;
   Timer? _previewDebounceTimer;
   CancellableEvaluationTask? _activeEvaluationTask;
@@ -185,6 +187,20 @@ abstract class _CalculatorPageStateBase extends State<CalculatorPage> {
   void _finishTutorialExpression() {
     _expressionController.clear();
     _expressionFocusNode.unfocus();
+  }
+
+  /// Tracks logo taps and enables the hidden cat logo after five taps.
+  void _handleLogoTap() {
+    if (_showLogoCat) {
+      return;
+    }
+
+    _logoTapCount++;
+    if (_logoTapCount >= 5) {
+      setState(() {
+        _showLogoCat = true;
+      });
+    }
   }
 
   /// Evaluates the expression and stores it as a history item.

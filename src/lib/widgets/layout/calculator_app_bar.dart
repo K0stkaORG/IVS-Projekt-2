@@ -22,6 +22,7 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.titleAssetPath,
     required this.logoAssetPath,
+    this.onLogoTapped,
     required this.onThemeSeedSelected,
     required this.onTutorialSelected,
     required this.onAboutSelected,
@@ -39,6 +40,9 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Asset path for the brand logo used in the app bar leading slot.
   final String logoAssetPath;
+
+  /// Callback invoked when the user taps the app bar logo.
+  final VoidCallback? onLogoTapped;
 
   /// Callback invoked when the user taps a title letter color.
   final void Function(Color color, {bool monochrome}) onThemeSeedSelected;
@@ -69,7 +73,11 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.only(left: 8.0),
         child: Transform.translate(
           offset: const Offset(0, 12.0), // Adjust vertical offset here
-          child: Image.asset(logoAssetPath, height: 60, fit: BoxFit.contain),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onLogoTapped,
+            child: Image.asset(logoAssetPath, height: 60, fit: BoxFit.contain),
+          ),
         ),
       ),
       leadingWidth: 100,

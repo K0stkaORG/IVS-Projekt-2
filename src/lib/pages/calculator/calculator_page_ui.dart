@@ -114,7 +114,10 @@ class _CalculatorPageState extends _CalculatorPageStateBase
         menuButtonKey: _tutorialTargets.menuButtonKey,
         title: widget.title,
         titleAssetPath: CalculatorPageConstants.brandTitleAsset,
-        logoAssetPath: CalculatorPageConstants.brandLogoAsset,
+        logoAssetPath: _showLogoCat
+            ? CalculatorPageConstants.brandCatAsset
+            : CalculatorPageConstants.brandLogoAsset,
+        onLogoTapped: _handleLogoTap,
         onThemeSeedSelected: widget.onThemeSeedChanged,
         onTutorialSelected: () => _tutorialCoordinator.start(
           context,
