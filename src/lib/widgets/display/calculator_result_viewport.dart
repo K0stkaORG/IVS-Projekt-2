@@ -660,8 +660,8 @@ class _CalculatorResultViewportState extends State<CalculatorResultViewport> {
           ),
         ),
         Positioned(
-          right: 0,
-          bottom: 0,
+          right: 18,
+          bottom: 16,
           child: AnimatedBuilder(
             animation: _resultScrollController,
             builder: (context, child) {
