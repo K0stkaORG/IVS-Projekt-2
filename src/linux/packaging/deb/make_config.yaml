@@ -15,7 +15,7 @@ essential: false
 icon: assets/logo/logo2k.png
 
 postinstall_scripts:
-  - echo "C-Real was installer :D"
+  - echo "C-Real was installed :D"
 postuninstall_scripts:
   - echo "Good bye D:"
 

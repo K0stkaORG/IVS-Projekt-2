@@ -27,7 +27,7 @@ install:
 	flutter pub get -C packages/syntax_tree
 
 build: install
-    flutter compile exe lib/main.dart -o build/bin/creal
+	flutter compile exe lib/main.dart -o build/bin/creal
 
 test: install FORCE
 	flutter analyze
@@ -50,8 +50,8 @@ run:
 	flutter run lib/main.dart
 
 stddev:
-	mkdir -p build/stddev
-	flutter compile exe packages/stddev/bin/stddev.dart -o build/stddev/stddev
+
+	dart compile exe packages/stddev/bin/stddev.dart
 
 pack: clean
 	mkdir -p dist
