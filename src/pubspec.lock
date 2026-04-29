@@ -288,8 +288,8 @@ packages:
     dependency: "direct main"
     description:
       path: math_keyboard
-      ref: "6155cb0d844d8bc52c6c0eb8c6aa1487e9449525"
-      resolved-ref: "6155cb0d844d8bc52c6c0eb8c6aa1487e9449525"
+      ref: "9ed30ca8672ab602ccfc38cd8bbaf7e1ce0f7030"
+      resolved-ref: "9ed30ca8672ab602ccfc38cd8bbaf7e1ce0f7030"
       url: "https://github.com/lpollak06/math_keyboard.git"
     source: git
     version: "0.3.3"

@@ -42,9 +42,9 @@ dependencies:
   math_keyboard:
     git:
       url: https://github.com/lpollak06/math_keyboard.git
-      ref: 6155cb0d844d8bc52c6c0eb8c6aa1487e9449525
+      ref: 9ed30ca8672ab602ccfc38cd8bbaf7e1ce0f7030
       path: math_keyboard
-    # path: ../../math_keyboard/math_keyboard
+    # path: ./math_keyboard/math_keyboard
   math_expressions: ^2.7.0
   shared_preferences: ^2.5.5
   flutter_svg: ^2.2.4
