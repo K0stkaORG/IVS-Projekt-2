@@ -28,6 +28,84 @@ class _CalculatorPageState extends _CalculatorPageStateBase
     );
   }
 
+  /// Opens the keymap popup dialog.
+  void _showKeymapDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Keybindings'),
+          content: SingleChildScrollView(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(
+                    text: 'Enter:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Calculate\n'),
+                  const TextSpan(
+                    text: 'Arrows:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Move cursor\n'),
+                  const TextSpan(
+                    text: '*:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Multiplication\n'),
+                  const TextSpan(
+                    text: '/:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Division\n'),
+                  const TextSpan(
+                    text: 'P:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Pi\n'),
+                  const TextSpan(
+                    text: 'E:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Euler\'s number\n'),
+                  const TextSpan(
+                    text: '^:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Exponent\n'),
+                  const TextSpan(
+                    text: 'R:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Square root\n'),
+                  const TextSpan(
+                    text: 'L:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Logarithm\n'),
+                  const TextSpan(
+                    text: 'N:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(text: ' Natural logarithm\n'),
+                ],
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   /// Builds the calculator UI layout.
   @override
   Widget build(BuildContext context) {
@@ -43,6 +121,7 @@ class _CalculatorPageState extends _CalculatorPageStateBase
           onEnd: _finishTutorialExpression,
         ),
         onAboutSelected: _showAboutDialog,
+        onKeymapSelected: _showKeymapDialog,
       ),
       body: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{

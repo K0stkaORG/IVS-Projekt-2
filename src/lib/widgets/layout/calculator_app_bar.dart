@@ -7,6 +7,9 @@ enum AppMenuAction {
 
   /// Opens the standard about dialog.
   about,
+
+  /// Shows the keymap/keybindings popup.
+  keymap,
 }
 
 /// Material 3 app bar used by the calculator screen.
@@ -20,6 +23,7 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.logoAssetPath,
     required this.onTutorialSelected,
     required this.onAboutSelected,
+    required this.onKeymapSelected,
   });
 
   /// Key attached to app bar menu button for tutorial spotlight.
@@ -39,6 +43,9 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Callback invoked when the user selects the tutorial menu action.
   final VoidCallback onTutorialSelected;
+
+  /// Callback invoked when the user selects the keymap menu action.
+  final VoidCallback onKeymapSelected;
 
   static const double _toolbarHeight = kToolbarHeight + 12.0;
   static const double _contentInset = 8.0;
@@ -102,6 +109,9 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
                   case AppMenuAction.about:
                     onAboutSelected();
                     break;
+                  case AppMenuAction.keymap:
+                    onKeymapSelected();
+                    break;
                 }
               },
               key: menuButtonKey,
@@ -111,6 +121,14 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
                   child: ListTile(
                     leading: Icon(Icons.school_outlined),
                     title: Text('Tutorial'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                PopupMenuItem<AppMenuAction>(
+                  value: AppMenuAction.keymap,
+                  child: ListTile(
+                    leading: Icon(Icons.keyboard_outlined),
+                    title: Text('Keymap'),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),

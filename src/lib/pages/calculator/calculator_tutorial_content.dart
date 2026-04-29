@@ -112,7 +112,7 @@ const List<CalculatorTutorialStepContent> calculatorTutorialContent = [
     target: CalculatorTutorialTarget.menuButton,
     title: 'Menu and Help',
     description:
-        'Open this menu any time to restart the tutorial or view app details.',
+        'Open this menu any time to restart the tutorial, show keybinds or view app details.',
     icon: Icons.menu,
     highlightShape: HighlightShape.circle,
     animation: StepAnimation.fade,
