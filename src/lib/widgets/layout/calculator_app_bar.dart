@@ -40,62 +40,96 @@ class CalculatorAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Callback invoked when the user selects the tutorial menu action.
   final VoidCallback onTutorialSelected;
 
+  static const double _toolbarHeight = kToolbarHeight + 12.0;
+  static const double _contentInset = 8.0;
+  static const double _reservedHeight = kToolbarHeight;
+
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      clipBehavior: Clip.none,
       backgroundColor: Colors.transparent,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
+      toolbarHeight: _toolbarHeight,
+      titleSpacing: 0,
       leading: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
-        child: Image.asset(logoAssetPath, fit: BoxFit.contain),
+        padding: const EdgeInsets.only(left: 8.0),
+        child: Transform.translate(
+          offset: const Offset(0, 12.0), // Adjust vertical offset here
+          child: Image.asset(logoAssetPath, height: 60, fit: BoxFit.contain),
+        ),
       ),
-      leadingWidth: 60,
-      title: Image.asset(
-        titleAssetPath,
-        height: 34,
-        fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => Text(title),
+      leadingWidth: 100,
+      title: SizedBox(
+        height:
+            60, // Bound the vertical height to prevent Infinity constraints in AppBar title
+        child: Transform.translate(
+          offset: const Offset(
+            -20.0,
+            10.0,
+          ), // Match the logo's vertical offset and pull it closer horizontally
+          child: Padding(
+            padding: const EdgeInsets.only(right: _contentInset),
+            child: Image.asset(
+              titleAssetPath,
+              height: 60,
+              fit: BoxFit.contain,
+              alignment: Alignment.centerLeft,
+              errorBuilder: (_, _, _) => Text(title),
+            ),
+          ),
+        ),
       ),
       actions: [
-        PopupMenuButton<AppMenuAction>(
-          tooltip: 'Menu',
-          icon: const Icon(Icons.menu),
-          onSelected: (AppMenuAction action) {
-            switch (action) {
-              case AppMenuAction.tutorial:
-                onTutorialSelected();
-                break;
-              case AppMenuAction.about:
-                onAboutSelected();
-                break;
-            }
-          },
-          key: menuButtonKey,
-          itemBuilder: (context) => const [
-            PopupMenuItem<AppMenuAction>(
-              value: AppMenuAction.tutorial,
-              child: ListTile(
-                leading: Icon(Icons.school_outlined),
-                title: Text('Tutorial'),
-                contentPadding: EdgeInsets.zero,
-              ),
+        Transform.translate(
+          offset: const Offset(
+            0,
+            12.0,
+          ), // Mirror the vertical offset of the logo
+          child: Padding(
+            padding: const EdgeInsets.only(
+              right: 12.0,
+            ), // Adjust right padding if needed
+            child: PopupMenuButton<AppMenuAction>(
+              tooltip: 'Menu',
+              icon: const Icon(Icons.menu, size: 36), // Increase icon size
+              onSelected: (AppMenuAction action) {
+                switch (action) {
+                  case AppMenuAction.tutorial:
+                    onTutorialSelected();
+                    break;
+                  case AppMenuAction.about:
+                    onAboutSelected();
+                    break;
+                }
+              },
+              key: menuButtonKey,
+              itemBuilder: (context) => const [
+                PopupMenuItem<AppMenuAction>(
+                  value: AppMenuAction.tutorial,
+                  child: ListTile(
+                    leading: Icon(Icons.school_outlined),
+                    title: Text('Tutorial'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                PopupMenuItem<AppMenuAction>(
+                  value: AppMenuAction.about,
+                  child: ListTile(
+                    leading: Icon(Icons.info_outline),
+                    title: Text('About'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
             ),
-            PopupMenuItem<AppMenuAction>(
-              value: AppMenuAction.about,
-              child: ListTile(
-                leading: Icon(Icons.info_outline),
-                title: Text('About'),
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ],
+          ),
         ),
-        const SizedBox(width: 4),
       ],
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(_reservedHeight);
 }
