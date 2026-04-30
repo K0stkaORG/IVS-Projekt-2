@@ -47,8 +47,16 @@ run:
 	flutter run lib/main.dart
 
 stddev:
-
+ifeq ($(PLATFORM),windows)
 	dart compile exe packages/stddev/bin/stddev.dart
+else ifeq ($(PLATFORM),linux)
+    dart compile exe packages/stddev/bin/stddev.dart -o ./packages/stddev/bin/stddev
+else
+	@echo Invalid PLATFORM: $(PLATFORM)
+	@echo Use: make release PLATFORM=windows
+	@echo Use: make release PLATFORM=linux
+	@exit 1
+endif
 
 pack: clean
 	mkdir -p dist
