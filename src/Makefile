@@ -93,6 +93,7 @@ build: install stddev
 ifeq ($(PLATFORM),windows)
 	flutter build windows --release
 	cmd /C "move /Y .\packages\stddev\bin\stddev.exe .\build\windows\x64\runner\Release"
+	cmd /C "move /Y .\windows\packaging\exe\remove_app.reg .\build\windows\x64\runner\Release"
 else ifeq ($(PLATFORM),linux)
 	flutter build linux --release
 	mv ./packages/stddev/bin/stddev ./build/linux/x64/release/bundle
