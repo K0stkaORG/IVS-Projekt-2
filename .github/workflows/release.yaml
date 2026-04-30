@@ -54,6 +54,10 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v6
 
+            - name: Compile stddev
+              run: |
+                  make stddev PLATFORM=windows
+
             # Note: Ensure Fastforge/Flutter is available on your Windows self-hosted runner
             - name: Run Fastforge Build
               working-directory: src
