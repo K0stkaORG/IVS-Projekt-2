@@ -13,6 +13,11 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v6
 
+            - name: Compile stddev
+              run: |
+                  make stddev PLATFORM=linux
+                  cp ./packages/stddev/bin/stddev ./linux/packaging/deb/stddev
+
             - name: Install Linux Build Dependencies
               run: |
                   sudo apt-get update
