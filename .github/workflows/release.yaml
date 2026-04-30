@@ -55,6 +55,7 @@ jobs:
               uses: actions/checkout@v6
 
             - name: Compile stddev
+              working-directory: src
               run: |
                   make stddev PLATFORM=windows
 
