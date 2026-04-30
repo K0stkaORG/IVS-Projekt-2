@@ -1,4 +1,4 @@
-.PHONY: all pack clean test doc run stddev help install release FORCE
+.PHONY: all pack clean test doc run stddev help install release FORCE build
 
 PLATFORM ?= windows
 
@@ -29,13 +29,10 @@ install:
 test: install FORCE
 	flutter analyze
 	flutter test
-
 	cd packages/math_core && flutter analyze
 	cd packages/math_core && flutter test
-
 	cd packages/stddev && flutter analyze
 	cd packages/stddev && flutter test
-
 	cd packages/syntax_tree && flutter analyze
 	cd packages/syntax_tree && flutter test
 
@@ -50,11 +47,11 @@ stddev:
 ifeq ($(PLATFORM),windows)
 	dart compile exe packages/stddev/bin/stddev.dart
 else ifeq ($(PLATFORM),linux)
-    dart compile exe packages/stddev/bin/stddev.dart -o ./packages/stddev/bin/stddev
+	dart compile exe packages/stddev/bin/stddev.dart -o ./packages/stddev/bin/stddev
 else
-	@echo Invalid PLATFORM: $(PLATFORM)
-	@echo Use: make release PLATFORM=windows
-	@echo Use: make release PLATFORM=linux
+	@echo "Invalid PLATFORM: $(PLATFORM)"
+	@echo "Use: make stddev PLATFORM=windows"
+	@echo "Use: make stddev PLATFORM=linux"
 	@exit 1
 endif
 
@@ -86,9 +83,9 @@ ifeq ($(PLATFORM),windows)
 else ifeq ($(PLATFORM),linux)
 	fastforge package --platform linux --targets deb
 else
-	@echo Invalid PLATFORM: $(PLATFORM)
-	@echo Use: make release PLATFORM=windows
-	@echo Use: make release PLATFORM=linux
+	@echo "Invalid PLATFORM: $(PLATFORM)"
+	@echo "Use: make release PLATFORM=windows"
+	@echo "Use: make release PLATFORM=linux"
 	@exit 1
 endif
 
@@ -100,9 +97,9 @@ else ifeq ($(PLATFORM),linux)
 	flutter build linux --release
 	mv ./packages/stddev/bin/stddev ./build/linux/x64/release/bundle
 else
-	@echo Invalid PLATFORM: $(PLATFORM)
-	@echo Use: make build PLATFORM=windows
-	@echo Use: make build PLATFORM=linux
+	@echo "Invalid PLATFORM: $(PLATFORM)"
+	@echo "Use: make build PLATFORM=windows"
+	@echo "Use: make build PLATFORM=linux"
 	@exit 1
 endif
 
