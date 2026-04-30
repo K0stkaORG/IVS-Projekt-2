@@ -23,9 +23,6 @@ help:
 
 install:
 	flutter pub get
-	flutter pub get -C packages/math_core
-	flutter pub get -C packages/stddev
-	flutter pub get -C packages/syntax_tree
 
 test: install FORCE
 	flutter analyze
