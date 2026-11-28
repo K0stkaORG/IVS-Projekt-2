@@ -1,3 +1,6 @@
+// MathField reads the original Flutter Material theme.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,6 +121,25 @@ class _MainAppState extends State<MainApp> {
           style: ButtonStyle(alignment: Alignment.center),
         ),
       ),
+      builder: (context, child) {
+        final ColorScheme colors = Theme.of(context).colorScheme;
+        return legacy.Theme(
+          data: legacy.ThemeData(
+            colorScheme: legacy.ColorScheme(
+              brightness: colors.brightness,
+              primary: colors.primary,
+              onPrimary: colors.onPrimary,
+              secondary: colors.secondary,
+              onSecondary: colors.onSecondary,
+              error: colors.error,
+              onError: colors.onError,
+              surface: colors.surface,
+              onSurface: colors.onSurface,
+            ),
+          ),
+          child: child!,
+        );
+      },
       home: CalculatorPage(
         title: appTitle,
         onThemeSeedChanged: _handleThemeSeedChange,
