@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -117,13 +116,18 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, '7').first);
       await tester.pumpAndSettle();
 
-      final expression = tester.widget<Math>(
+      final renderedDigit = tester.widget<RichText>(
         find.descendant(
           of: find.byType(MathField),
-          matching: find.byType(Math),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is RichText && widget.text.toPlainText() == '7',
+          ),
         ),
       );
-      expect(expression.options!.color, app.darkTheme!.colorScheme.onSurface);
+      expect(
+        renderedDigit.text.style!.color,
+        app.darkTheme!.colorScheme.onSurface,
+      );
     },
   );
 
