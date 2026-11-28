@@ -39,19 +39,6 @@ flutter doctor
 2. Nainstalujte aplikaci podle pokynů pro vaši platformu.
 3. Spusťte aplikaci a začněte používat.
 
-### iOS
-
-1. Stáhněte `C-Real-<verze>-ios.ipa` ze stejného vydání jako balíčky pro Linux a Windows.
-2. Importujte nepodepsaný soubor IPA do [SideStore](https://docs.sidestore.io/) nebo [LiveContaineru](https://livecontainer.github.io/docs/installation).
-
-Pro lokální sestavení potřebujete macOS, Xcode, CocoaPods a Flutter. Z kořene repozitáře spusťte:
-
-```bash
-make -C src release PLATFORM=ios
-```
-
-Výstup najdete v `src/dist/C-Real.ipa`.
-
 ### Debug verze
 1. Stahněte repozitář a otevřete terminál v zložce kde se nachází.
 
@@ -70,18 +57,20 @@ make all && make run
 ![Screenshot 1](src/assets/screenshots/screenshot_empty.png)
 ![Screenshot 2](src/assets/screenshots/screenshot_equation.png)
 
-Prostredi
+Prostředí
 ---------
 
-Windows 64bit
+Windows 64bit, Linux, iOS
 
-Autori
+Autoři
 ------
 
 [object Object]
 - xburesd00 David Alois Bureš 
 - xkostkj00 Jan Kostka
 - xpollal00 Lukáš Pollák 
+
+iOS podpora: David Daniel Šlapal
 
 Licence
 -------
