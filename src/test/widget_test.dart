@@ -151,6 +151,11 @@ void main() {
       );
       expect(display.compactMobile, isTrue);
       expect(panel.segmentWidth, 176);
+      final keypadIcon = tester.getRect(find.byIcon(Icons.dialpad_outlined));
+      final keypadLabel = tester.getRect(find.text('Keypad'));
+      expect(keypadIcon.size, const Size.square(18));
+      expect(keypadLabel.left - keypadIcon.right, closeTo(8, 0.01));
+      expect(keypadLabel.center.dy, closeTo(keypadIcon.center.dy, 0.01));
 
       expect(find.text('Enter an expression…'), findsOneWidget);
       expect(find.text('Keypad'), findsOneWidget);
