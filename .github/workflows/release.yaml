@@ -101,7 +101,7 @@ jobs:
                   cache: true
 
             - name: Build IPA
-              run: make -C src ipa
+              run: make -C src release PLATFORM=ios
 
             - name: Rename iOS Artifact
               run: |

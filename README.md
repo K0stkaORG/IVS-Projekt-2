@@ -47,7 +47,7 @@ flutter doctor
 Pro lokální sestavení potřebujete macOS, Xcode, CocoaPods a Flutter. Z kořene repozitáře spusťte:
 
 ```bash
-make -C src ipa
+make -C src release PLATFORM=ios
 ```
 
 Výstup najdete v `src/dist/C-Real.ipa`.
