@@ -191,26 +191,29 @@ class _SegmentTab extends StatelessWidget {
       onTap: onPressed,
       child: SizedBox(
         height: double.infinity,
-        child: [
-          Icon(
-            icon,
-            size: 18,
-            color: isSelected
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 8),
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 250),
-            style: TextStyle(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: [
+            Icon(
+              icon,
+              size: 18,
               color: isSelected
                   ? theme.colorScheme.onPrimary
                   : theme.colorScheme.onSurfaceVariant,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             ),
-            child: Text(title),
-          ),
-        ].row(mainAxisAlignment: MainAxisAlignment.center),
+            const SizedBox(width: 8),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 250),
+              style: TextStyle(
+                color: isSelected
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+              child: Text(title),
+            ),
+          ].row(mainAxisSize: MainAxisSize.min),
+        ),
       ),
     );
   }
