@@ -1,5 +1,5 @@
 import 'package:exui/exui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../pages/calculator/compact_panel_view.dart';
 

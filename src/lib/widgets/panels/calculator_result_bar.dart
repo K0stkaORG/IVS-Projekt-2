@@ -1,5 +1,5 @@
 import 'package:exui/exui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Result bar showing the current result and a primary calculate button.
 class CalculatorResultBar extends StatelessWidget {
