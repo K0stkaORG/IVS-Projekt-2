@@ -146,18 +146,27 @@ class _CalculatorPageState extends _CalculatorPageStateBase
                 final bool useSplitLayout =
                     constraints.maxWidth >=
                     CalculatorPageConstants.splitLayoutWidth;
-                final double expressionHeight = (constraints.maxHeight * 0.22)
-                    .clamp(120.0, 180.0);
-                final double resultHeight = useSplitLayout ? 96.0 : 164.0;
+                final TargetPlatform platform = Theme.of(context).platform;
+                final bool compactMobile =
+                    !useSplitLayout &&
+                    (platform == TargetPlatform.iOS ||
+                        platform == TargetPlatform.android);
+                final double expressionHeight = compactMobile
+                    ? (constraints.maxHeight * 0.18).clamp(108.0, 144.0)
+                    : (constraints.maxHeight * 0.22).clamp(120.0, 180.0);
+                final double resultHeight = compactMobile
+                    ? (_resultText.trim().isEmpty ? 0.0 : 114.0)
+                    : (useSplitLayout ? 96.0 : 164.0);
 
                 return Padding(
-                  padding: const EdgeInsets.all(12.0),
+                  padding: EdgeInsets.all(compactMobile ? 8.0 : 12.0),
                   child: [
                     SizedBox(
                       height: expressionHeight + resultHeight + 10,
                       child: KeyedSubtree(
                         key: _tutorialTargets.displayPanelKey,
                         child: CalculatorDisplay(
+                          compactMobile: compactMobile,
                           controller: _expressionController,
                           focusNode: _expressionFocusNode,
                           onSubmitRequested: () =>
@@ -208,7 +217,7 @@ class _CalculatorPageState extends _CalculatorPageStateBase
                     Expanded(
                       child: useSplitLayout
                           ? _buildSplitContent()
-                          : _buildCompactContent(),
+                          : _buildCompactContent(compactMobile: compactMobile),
                     ),
                   ].column(),
                 );
@@ -238,10 +247,12 @@ class _CalculatorPageState extends _CalculatorPageStateBase
     );
   }
 
-  Widget _buildCompactContent() {
-    final Widget segmentAction = const SizedBox(width: 220, height: 40);
+  Widget _buildCompactContent({required bool compactMobile}) {
+    final double segmentWidth = compactMobile ? 176.0 : 220.0;
+    final Widget segmentAction = SizedBox(width: segmentWidth, height: 40);
 
     return CalculatorCompactPanel(
+      segmentWidth: segmentWidth,
       activeView: _compactPanelView,
       onViewChanged: (view) {
         setState(() {

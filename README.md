@@ -57,18 +57,20 @@ make all && make run
 ![Screenshot 1](src/assets/screenshots/screenshot_empty.png)
 ![Screenshot 2](src/assets/screenshots/screenshot_equation.png)
 
-Prostredi
+Prostředí
 ---------
 
-Windows 64bit
+Windows 64bit, Linux, iOS
 
-Autori
+Autoři
 ------
 
 [object Object]
 - xburesd00 David Alois Bureš 
 - xkostkj00 Jan Kostka
 - xpollal00 Lukáš Pollák 
+
+iOS podpora: David Daniel Šlapal
 
 Licence
 -------

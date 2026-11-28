@@ -1,4 +1,9 @@
-import 'package:flutter/material.dart';
+// MathField still expects Flutter's original decoration types.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show InputBorder, InputDecoration;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 
@@ -94,8 +99,8 @@ class _CalculatorExpressionFieldState extends State<CalculatorExpressionField> {
                               focusNode: widget.focusNode,
                               opensKeyboard: false,
                               onSubmitted: (_) => widget.onSubmitRequested(),
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
+                              decoration: const legacy.InputDecoration(
+                                border: legacy.InputBorder.none,
                                 isCollapsed: true,
                                 // Work around math_keyboard's high baseline by biasing
                                 // the field's own internal content box downward.

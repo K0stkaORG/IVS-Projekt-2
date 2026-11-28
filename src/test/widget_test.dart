@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,5 +112,28 @@ void main() {
       );
       expect(find.text('Expression Display'), findsNothing);
     },
+  );
+
+  testWidgets(
+    'Renders properly in compact phone viewport without overflow',
+    (WidgetTester tester) async {
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await pumpMainApp(tester, viewport: const Size(393, 852));
+
+      expect(find.text('Enter an expression…'), findsOneWidget);
+      expect(find.text('Keypad'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Clear'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, '7'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, '0'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant(const {
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
   );
 }

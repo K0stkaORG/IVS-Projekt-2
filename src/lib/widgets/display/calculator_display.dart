@@ -1,5 +1,10 @@
 import 'package:exui/exui.dart';
-import 'package:flutter/material.dart';
+// MathField still expects Flutter's original decoration types.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show InputBorder, InputDecoration;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 
@@ -25,6 +30,7 @@ class CalculatorDisplay extends StatefulWidget {
     this.errorText,
     this.helperText,
     this.isCalculating = false,
+    this.compactMobile = false,
     this.resultCopyButtonKey,
     this.resultPrecisionButtonKey,
     this.resultToggleButtonKey,
@@ -61,6 +67,9 @@ class CalculatorDisplay extends StatefulWidget {
 
   /// Whether a calculation is currently running.
   final bool isCalculating;
+
+  /// Whether to use the compact display layout for phones.
+  final bool compactMobile;
 
   /// Optional key for the result copy button.
   final Key? resultCopyButtonKey;
@@ -294,8 +303,8 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                                 focusNode: widget.focusNode,
                                 opensKeyboard: false,
                                 onSubmitted: (_) => widget.onSubmitRequested(),
-                                decoration: InputDecoration(
-                                  border: InputBorder.none,
+                                decoration: legacy.InputDecoration(
+                                  border: legacy.InputBorder.none,
                                   isCollapsed: true,
                                   contentPadding: const EdgeInsets.symmetric(
                                     vertical: 8.0,
@@ -331,7 +340,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
         curve: Curves.easeOutBack,
         scale: emphasized ? 1 : 0.92,
         child: SizedBox.square(
-          dimension: 72,
+          dimension: widget.compactMobile ? 48 : 72,
           child: FilledButton(
             onPressed: widget.onSubmitRequested,
             style: FilledButton.styleFrom(
@@ -425,6 +434,12 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     // Keep focus and expression state in sync for animated layout.
     _syncLocalInteractionState();
 
+    final bool useSplitLayout =
+        MediaQuery.sizeOf(context).width >=
+        CalculatorPageConstants.splitLayoutWidth;
+    final double resultPanelHeight = widget.compactMobile || useSplitLayout
+        ? _resultPanelHeight
+        : _resultPanelHeight + 68;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Color borderColor = _isFocused
         ? scheme.primary.withValues(alpha: 0.65)
@@ -452,7 +467,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
     return AnimatedContainer(
       duration: _containerAnimationDuration,
       curve: _emphasizedCurve,
-      margin: const EdgeInsets.all(12.0),
+      margin: EdgeInsets.all(widget.compactMobile ? 4.0 : 12.0),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(24),
@@ -463,7 +478,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
         Expanded(
           flex: _hasResult ? 3 : 5,
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: EdgeInsets.all(widget.compactMobile ? 8.0 : 16.0),
             child: [
               Expanded(child: _buildExpressionEditor(context)),
               const SizedBox(width: 16),
@@ -498,11 +513,7 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                       color: scheme.outlineVariant,
                     ),
                     SizedBox(
-                      height:
-                          MediaQuery.of(context).size.width >=
-                              CalculatorPageConstants.splitLayoutWidth
-                          ? _resultPanelHeight
-                          : _resultPanelHeight + 68,
+                      height: resultPanelHeight,
                       child: _buildResultPanel(context),
                     ),
                   ].column(),

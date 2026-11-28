@@ -17,7 +17,8 @@ help:
 	@echo "  make run      - run application"
 	@echo "  make stddev   - build stddev profiling executable"
 	@echo "  make install  - install dependencies"
-	@echo "  make release PLATFORM=[windows/linux]  - build installers"
+	@echo "  make build PLATFORM=[windows/linux/ios]    - build application"
+	@echo "  make release PLATFORM=[windows/linux/ios]  - build installers or an unsigned iOS IPA"
 	@echo "  make test     - analyze and run tests"
 	@echo "  make help     - show this help"
 
@@ -82,6 +83,12 @@ guard-%:
 		exit 1; \
 	fi
 
+ifeq ($(PLATFORM),ios)
+release: build
+
+build:
+	bash ./build-ios.sh
+else
 release:
 ifeq ($(PLATFORM),windows)
 	fastforge package --platform windows --targets exe,msix
@@ -91,6 +98,7 @@ else
 	@echo "Invalid PLATFORM: $(PLATFORM)"
 	@echo "Use: make release PLATFORM=windows"
 	@echo "Use: make release PLATFORM=linux"
+	@echo "Use: make release PLATFORM=ios"
 	@exit 1
 endif
 
@@ -107,7 +115,10 @@ else
 	@echo "Invalid PLATFORM: $(PLATFORM)"
 	@echo "Use: make build PLATFORM=windows"
 	@echo "Use: make build PLATFORM=linux"
+	@echo "Use: make build PLATFORM=ios"
 	@exit 1
+endif
+
 endif
 
 FORCE:
