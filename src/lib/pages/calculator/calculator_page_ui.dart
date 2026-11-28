@@ -146,36 +146,27 @@ class _CalculatorPageState extends _CalculatorPageStateBase
                 final bool useSplitLayout =
                     constraints.maxWidth >=
                     CalculatorPageConstants.splitLayoutWidth;
-                final bool hasResult = _resultText.trim().isNotEmpty;
-
-                final double expressionHeight = useSplitLayout
-                    ? (constraints.maxHeight * 0.20).clamp(110.0, 160.0)
-                    : (hasResult
-                          ? (constraints.maxHeight * 0.13).clamp(92.0, 108.0)
-                          : (constraints.maxHeight * 0.22).clamp(136.0, 164.0));
-
-                final double resultHeight = useSplitLayout
-                    ? (hasResult ? 100.0 : 0.0)
-                    : (hasResult ? 114.0 : 0.0);
-
-                final double displayHeight = expressionHeight + resultHeight;
-                final double horizontalPadding = useSplitLayout ? 12.0 : 8.0;
+                final TargetPlatform platform = Theme.of(context).platform;
+                final bool compactMobile =
+                    !useSplitLayout &&
+                    (platform == TargetPlatform.iOS ||
+                        platform == TargetPlatform.android);
+                final double expressionHeight = compactMobile
+                    ? (constraints.maxHeight * 0.18).clamp(108.0, 144.0)
+                    : (constraints.maxHeight * 0.22).clamp(120.0, 180.0);
+                final double resultHeight = compactMobile
+                    ? (_resultText.trim().isEmpty ? 0.0 : 114.0)
+                    : (useSplitLayout ? 96.0 : 164.0);
 
                 return Padding(
-                  padding: EdgeInsets.only(
-                    left: horizontalPadding,
-                    right: horizontalPadding,
-                    top: useSplitLayout ? 12.0 : 14.0,
-                    bottom: useSplitLayout ? 12.0 : 8.0,
-                  ),
+                  padding: EdgeInsets.all(compactMobile ? 8.0 : 12.0),
                   child: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      height: displayHeight,
+                    SizedBox(
+                      height: expressionHeight + resultHeight + 10,
                       child: KeyedSubtree(
                         key: _tutorialTargets.displayPanelKey,
                         child: CalculatorDisplay(
+                          compactMobile: compactMobile,
                           controller: _expressionController,
                           focusNode: _expressionFocusNode,
                           onSubmitRequested: () =>
@@ -222,11 +213,11 @@ class _CalculatorPageState extends _CalculatorPageStateBase
                         ),
                       ),
                     ),
-                    SizedBox(height: useSplitLayout ? 10 : 6),
+                    const SizedBox(height: 10),
                     Expanded(
                       child: useSplitLayout
                           ? _buildSplitContent()
-                          : _buildCompactContent(),
+                          : _buildCompactContent(compactMobile: compactMobile),
                     ),
                   ].column(),
                 );
@@ -256,13 +247,12 @@ class _CalculatorPageState extends _CalculatorPageStateBase
     );
   }
 
-  Widget _buildCompactContent() {
-    final Widget segmentAction = const SizedBox(width: 176, height: 36);
+  Widget _buildCompactContent({required bool compactMobile}) {
+    final double segmentWidth = compactMobile ? 176.0 : 220.0;
+    final Widget segmentAction = SizedBox(width: segmentWidth, height: 40);
 
     return CalculatorCompactPanel(
-      segmentWidth: 176,
-      segmentHeight: 36,
-      headerPadding: const EdgeInsets.only(left: 18, top: 14),
+      segmentWidth: segmentWidth,
       activeView: _compactPanelView,
       onViewChanged: (view) {
         setState(() {
