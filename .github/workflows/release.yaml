@@ -58,17 +58,35 @@ jobs:
 
     build-windows:
         name: Build Windows release
-        runs-on: [self-hosted, windows]
+        runs-on: windows-2022
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
+              with:
+                  persist-credentials: false
+
+            - name: Set up Flutter (stable)
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: false
+
+            - name: Set up packaging tools
+              run: |
+                  dart pub global activate fastforge
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  $pubCache = if ($env:PUB_CACHE) { $env:PUB_CACHE } else { Join-Path $env:LOCALAPPDATA 'Pub\Cache' }
+                  Join-Path $pubCache 'bin' >> $env:GITHUB_PATH
+                  Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6' >> $env:GITHUB_PATH
+
+            - name: Install Dependencies
+              working-directory: src
+              run: flutter pub get
 
             - name: Compile stddev
               working-directory: src
-              run: |
-                  make stddev PLATFORM=windows
+              run: dart compile exe packages/stddev/bin/stddev.dart
 
-            # Note: Ensure Fastforge/Flutter is available on your Windows self-hosted runner
             - name: Run Fastforge Build
               working-directory: src
               run: |
@@ -90,7 +108,7 @@ jobs:
     release:
         name: Create GitHub Release
         needs: [build-linux, build-windows]
-        runs-on: [self-hosted, linux]
+        runs-on: ubuntu-24.04
         permissions:
             contents: write
         steps:
