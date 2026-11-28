@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 
+import 'math_field_theme.dart';
 import '../../pages/calculator/calculator_page_constants.dart';
 import 'calculator_result_panel.dart';
 import 'calculator_result_viewport.dart';
@@ -298,16 +299,19 @@ class _CalculatorDisplayState extends State<CalculatorDisplay> {
                               duration: _contentAnimationDuration,
                               curve: _emphasizedCurve,
                               opacity: _showAnimatedEmptyState ? 0.02 : 1,
-                              child: MathField(
-                                controller: widget.controller,
-                                focusNode: widget.focusNode,
-                                opensKeyboard: false,
-                                onSubmitted: (_) => widget.onSubmitRequested(),
-                                decoration: legacy.InputDecoration(
-                                  border: legacy.InputBorder.none,
-                                  isCollapsed: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 8.0,
+                              child: MathFieldTheme(
+                                child: MathField(
+                                  controller: widget.controller,
+                                  focusNode: widget.focusNode,
+                                  opensKeyboard: false,
+                                  onSubmitted: (_) =>
+                                      widget.onSubmitRequested(),
+                                  decoration: legacy.InputDecoration(
+                                    border: legacy.InputBorder.none,
+                                    isCollapsed: true,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                    ),
                                   ),
                                 ),
                               ),

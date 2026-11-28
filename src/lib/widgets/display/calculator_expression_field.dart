@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:math_keyboard/math_keyboard.dart';
 
+import 'math_field_theme.dart';
+
 /// Expression editor used for manual formula entry.
 ///
 /// This widget provides the main text input area for calculator expressions.
@@ -94,19 +96,21 @@ class _CalculatorExpressionFieldState extends State<CalculatorExpressionField> {
                           alignment: Alignment.centerLeft,
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 48),
-                            child: MathField(
-                              controller: widget.controller,
-                              focusNode: widget.focusNode,
-                              opensKeyboard: false,
-                              onSubmitted: (_) => widget.onSubmitRequested(),
-                              decoration: const legacy.InputDecoration(
-                                border: legacy.InputBorder.none,
-                                isCollapsed: true,
-                                // Work around math_keyboard's high baseline by biasing
-                                // the field's own internal content box downward.
-                                contentPadding: EdgeInsets.only(
-                                  top: 18.0,
-                                  bottom: 6.0,
+                            child: MathFieldTheme(
+                              child: MathField(
+                                controller: widget.controller,
+                                focusNode: widget.focusNode,
+                                opensKeyboard: false,
+                                onSubmitted: (_) => widget.onSubmitRequested(),
+                                decoration: const legacy.InputDecoration(
+                                  border: legacy.InputBorder.none,
+                                  isCollapsed: true,
+                                  // Work around math_keyboard's high baseline by biasing
+                                  // the field's own internal content box downward.
+                                  contentPadding: EdgeInsets.only(
+                                    top: 18.0,
+                                    bottom: 6.0,
+                                  ),
                                 ),
                               ),
                             ),

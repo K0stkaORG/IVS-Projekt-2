@@ -5,6 +5,8 @@ import 'package:math_keyboard/math_keyboard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:c_real/main.dart';
+import 'package:c_real/widgets/display/calculator_display.dart';
+import 'package:c_real/widgets/layout/calculator_compact_panel.dart';
 
 void main() {
   setUp(() {
@@ -140,6 +142,15 @@ void main() {
       });
 
       await pumpMainApp(tester, viewport: const Size(393, 852));
+
+      final display = tester.widget<CalculatorDisplay>(
+        find.byType(CalculatorDisplay),
+      );
+      final panel = tester.widget<CalculatorCompactPanel>(
+        find.byType(CalculatorCompactPanel),
+      );
+      expect(display.compactMobile, isTrue);
+      expect(panel.segmentWidth, 176);
 
       expect(find.text('Enter an expression…'), findsOneWidget);
       expect(find.text('Keypad'), findsOneWidget);
